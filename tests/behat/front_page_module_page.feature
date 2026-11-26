@@ -117,3 +117,27 @@ Feature: Open page (front page) module inline
     Then I should see "Copy to clipboard"
     And I click on "Copy to clipboard" "link"
     Then I should see "Text copied to clipboard"
+
+  @javascript @accessibility
+  Scenario: A label on the front page shows its own content plainly, across the content, and can still be moved
+    Given the following "activities" exist:
+      | activity | course               | idnumber | intro                     | section |
+      | label    | Acceptance test site | label1   | Notice for every student. | 1       |
+    # The test site's home page is the Dashboard, and with "Site home" off Moodle sends everyone there.
+    And the following config values are set as admin:
+      | enablemyhome | 1 |
+    And I change window size to "large"
+    And I log in as "student1"
+    When I visit "/?redirect=0"
+    Then I should see "Notice for every student." in the ".sitetopic .modtype_label" "css_element"
+    And ".sitetopic .modtype_label .action-menu" "css_element" should not exist
+    And the element ".sitetopic" should fit its width
+    And the ".sitetopic" "css_element" should meet accessibility standards
+    And I log out
+    And I log in as "admin"
+    And I visit "/?redirect=0"
+    # Snap's switch is clicked by its form (the standard step's checkbox is covered).
+    And I switch edit mode in Snap
+    And I wait until the page is ready
+    And I open "Notice for every student." actions menu
+    And "Move" "link" should exist in the ".sitetopic .modtype_label .action-menu" "css_element"

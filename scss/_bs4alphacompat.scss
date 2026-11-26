@@ -240,3 +240,26 @@ input[disabled] {
     left: 0;
 }
 */
+
+// Bootstrap 4's card-deck, which Bootstrap 5 removed (its grid replaces it: row row-cols-* with col and card h-100),
+// for content written for Moodle 4 (labels, pages): cards side by side from 576px, the same height, with a gap; one
+// across on phones.
+.card-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+
+    @include media-breakpoint-up(sm) {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    > .card {
+        margin-bottom: 0;
+
+        @include media-breakpoint-up(sm) {
+            flex: 1 0 0%;
+        }
+    }
+}

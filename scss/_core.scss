@@ -2827,6 +2827,83 @@ body.path-course #moodle-page #page-header {
     @include clearfix;
     padding: 0 4%;
 }
+
+// The front page's content (labels and activities in its section): across the content, lined up with the search,
+// feature spots and course tiles, with no grey box round the section. Labels show their own content plainly, as
+// notices, not in an activity card; they keep their actions menu for those who can edit them.
+#page-site-index {
+    #courseformat-frontpage-main-topic {
+        max-width: none;
+        margin-inline: 0;
+    }
+
+    .sitetopic {
+        max-width: none;
+        // Close under the feature spots (whose row has its own space below), as far as labels are from each other,
+        // with room for the first label's actions menu. On phones the feature spots have less space below.
+        margin-top: 0.5rem;
+
+        @include media-breakpoint-down(md) {
+            margin-top: 1.5rem;
+        }
+
+        // The section's header and info hold nothing on the front page (no section name), so they take no space.
+        .course-section-header,
+        [data-for="sectioninfo"] {
+            padding: 0;
+        }
+
+        .section-item,
+        .section-content-inner {
+            padding: 0;
+            background-color: transparent;
+            border: 0;
+        }
+
+        // Labels 1.75rem apart; nothing inside them adds to that (a card deck's or the last paragraph's margin).
+        .activity.modtype_label {
+            position: relative;
+            margin: 0 0 1.75rem;
+
+            .activity-item {
+                margin: 0;
+                padding: 0;
+                background-color: transparent;
+                border: 0;
+                box-shadow: none;
+            }
+
+            .activity-grid {
+                display: block;
+            }
+
+            .activity-altcontent,
+            .no-overflow {
+                margin: 0;
+                padding: 0;
+            }
+
+            .no-overflow > :last-child,
+            .card-deck {
+                margin-bottom: 0;
+            }
+
+            // The actions menu (for those who can edit) in the space above the label, at the right, as Snap 4.5's
+            // pencil was: it adds no space, so labels are as far apart for those who edit as for students.
+            .activity-actions {
+                position: absolute;
+                right: 0;
+                bottom: 100%;
+                margin: 0 !important; // Over core's ms-sm-2 utility.
+
+                .btn-icon {
+                    width: 1.6rem;
+                    height: 1.6rem;
+                }
+            }
+        }
+    }
+}
 #page-site-index .singlebutton {
     display: inline-block;
     text-align: center;
