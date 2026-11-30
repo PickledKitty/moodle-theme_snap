@@ -522,7 +522,8 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
         background-color: $brand-primary;
         a.courseindex-chevron,
         a.courseindex-link,
-        span {
+        span,
+        .snap-section-progress-icon {
             color: white!important;
         }
     }
@@ -648,8 +649,12 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
       }
     }
 
-    .snap-drawer-mobile-header {
-        background-color: $brand-primary;
+    // The course index's bar on phones (_toc.scss): as .snap-panel-header above.
+    @media (max-width: 480px) {
+        #theme_boost-drawers-courseindex .drawerheadertop {
+            background-color: $brand-primary;
+            color: if(contrast-ratio($brand-primary, #fff) >= 4.5, #fff, $gray-900);
+        }
     }
 
     .courseindex .courseindex-section.current .current-badge.bg-primary {

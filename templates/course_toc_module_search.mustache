@@ -1,8 +1,5 @@
-<div id="toc-desktop-menu-heading" >
-    <h2>
-        {{#str}}tableofcontents, theme_snap{{/str}}
-    </h2>
-    <form id="toc-search" onSubmit="return false;">
+<div class="snap-toc-search">
+    <form id="toc-search" role="search" aria-label="{{#str}}search, theme_snap{{/str}}" onSubmit="return false;">
         <input search-enabled="true" id="toc-search-input" type="text" placeholder="{{#str}}search, theme_snap{{/str}}" autocomplete="off" />
         <ul id="toc-search-results" class="list-unstyled"></ul>
         <label for="toc-search-input" class="visually-hidden">{{#str}}search, theme_snap{{/str}}</label>

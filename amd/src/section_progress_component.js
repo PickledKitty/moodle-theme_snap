@@ -181,14 +181,22 @@ export default class extends BaseComponent {
             return;
         }
 
+        // The section's tree item (or, for a sub-section, its activity's) is described by the count while it shows.
+        const treeitem = wrapper.closest('[role="treeitem"]');
         if (!sectionData.hasprogress) {
-            wrapper.style.display = 'none';
+            wrapper.hidden = true;
             wrapper.classList.remove(this.classes.PROGRESS_COMPLETE);
+            if (treeitem) {
+                treeitem.removeAttribute('aria-describedby');
+            }
             return;
         }
 
         // Show the progress indicator.
-        wrapper.style.display = 'block';
+        wrapper.hidden = false;
+        if (treeitem) {
+            treeitem.setAttribute('aria-describedby', wrapper.id);
+        }
 
         const countElement = wrapper.querySelector(this.selectors.PROGRESS_COUNT);
         if (countElement) {
@@ -196,16 +204,9 @@ export default class extends BaseComponent {
         }
 
         const iconElement = wrapper.querySelector(this.selectors.PROGRESS_ICON);
-        if (sectionData.iscomplete) {
-            if (iconElement) {
-                iconElement.style.display = 'inline-block';
-            }
-            wrapper.classList.add(this.classes.PROGRESS_COMPLETE);
-        } else {
-            if (iconElement) {
-                iconElement.style.display = 'none';
-            }
-            wrapper.classList.remove(this.classes.PROGRESS_COMPLETE);
+        if (iconElement) {
+            iconElement.hidden = !sectionData.iscomplete;
         }
+        wrapper.classList.toggle(this.classes.PROGRESS_COMPLETE, !!sectionData.iscomplete);
     }
 }

@@ -62,19 +62,28 @@ if ($tocformat) {
     // Other course formats has its own way for adding sections.
     $canaddnewsection = false;
 }
-// Set Snap course index footer.
-$footer = (object) [
-    'canaddnewsection' => $canaddnewsection,
-    'imgurladdnewsection' => $OUTPUT->image_url('pencil', 'theme'),
+// The header: Course Dashboard, the search, then the heading. Create a new section at the foot, after the sections.
+// On activity pages Course Dashboard opens the course page's.
+$dashboardurl = empty($snapactivitycourseindex) ? '#coursetools'
+    : (new moodle_url('/course/view.php', ['id' => $COURSE->id], 'coursetools'))->out(false);
+$tocheading = $OUTPUT->render_from_template('theme_snap/course_toc_heading', [
+    'dashboardurl' => $dashboardurl,
     'imgurltools' => $OUTPUT->image_url('course_dashboard', 'theme'),
-];
-$tocfooter = $OUTPUT->render_from_template('theme_snap/course_toc_footer', $footer);
+    'search' => $searchmodule,
+]);
+// Not on activity pages: the new section's form is on the course page.
+if ($canaddnewsection && empty($snapactivitycourseindex)) {
+    $tocfooter = $OUTPUT->render_from_template('theme_snap/course_toc_footer', (object) [
+        'canaddnewsection' => true,
+        'imgurladdnewsection' => $OUTPUT->image_url('pencil', 'theme'),
+    ]);
+}
 
 // Add progressbar to course Index.
 $progressbar = $OUTPUT->render_from_template('theme_snap/course_toc_progress_bar',
     \theme_snap\local::get_course_completion_data($COURSE, $USER));
 
-$courseindex = $searchmodule . $progressbar . core_course_drawer() . $tocfooter;
+$courseindex = $progressbar . core_course_drawer() . $tocfooter;
 
 if (!$courseindex) {
     $courseindexopen = false;
@@ -89,10 +98,14 @@ $PAGE->requires->js_amd_inline("
 
 if (!empty($snapactivitycourseindex)) {
     // Activity pages: just the drawer and its tab, closed to start with. See layout/default.php.
-    echo $OUTPUT->render_from_template('theme_snap/activity_course_index', ['courseindex' => $courseindex]);
+    echo $OUTPUT->render_from_template('theme_snap/activity_course_index', [
+        'courseindexheading' => $tocheading,
+        'courseindex' => $courseindex,
+    ]);
 } else {
     $templatecontext = [
         'iscourseindex' => true,
+        'courseindexheading' => $tocheading,
         'courseindex' => $courseindex,
         'courseindexopen' => $courseindexopen,
     ];
@@ -115,7 +128,7 @@ if (!empty($snapactivitycourseindex)) {
             var list = d.querySelector("nav.courseindex");
             if (list) {
                 var rem = parseFloat(window.getComputedStyle(document.documentElement).fontSize);
-                fit = Math.max(fit, d.offsetHeight - list.offsetHeight + Math.min(list.scrollHeight, 10 * rem));
+                fit = Math.max(fit, d.offsetHeight - list.offsetHeight + Math.min(list.scrollHeight, 6 * rem));
             }
             d.style.top = top + "px";
             d.style.height = d.style.maxHeight = Math.round(fit) + "px";

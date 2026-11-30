@@ -26,6 +26,7 @@
     * sidepreblocks - HTML for the blocks
     * hasblocks - true if there are blocks on this page
     * courseindexopen - true if the nav drawer should be open on page load
+    * courseindexheading - The course index's header: Course Dashboard, its search and its heading
     * regionmainsettingsmenu - HTML for the region main settings menu
     * hasregionmainsettingsmenu - There is a region main settings menu on this page.
 
@@ -58,10 +59,44 @@
     {{{ output.standard_top_of_body_html }}}
 
     {{#courseindex}}
+        {{! Before the panel, so Tab goes from it straight into the panel. }}
+        <div class="drawer-toggles d-flex">
+            {{! Opens the course index, and closes it again from the same place (theme_snap/activity_course_index). }}
+            <div class="drawer-toggler drawer-left-toggle open-nav snap-courseindex-toggle d-print-none">
+                <button
+                    class="btn btn-icon icon-size-3"
+                    data-toggler="drawers"
+                    data-action="toggle"
+                    data-target="theme_boost-drawers-courseindex"
+                    data-bs-toggle="tooltip"
+                    data-bs-placement="right"
+                    data-activeselector="#theme_boost-drawers-courseindex.show"
+                    data-opentitle="{{#str}}opendrawerindex, core{{/str}}"
+                    data-closetitle="{{#str}}closecourseindex, core{{/str}}"
+                    {{#courseindexopen}}
+                    title="{{#str}}closecourseindex, core{{/str}}"
+                    aria-label="{{#str}}closecourseindex, core{{/str}}"
+                    aria-expanded="true"
+                    {{/courseindexopen}}
+                    {{^courseindexopen}}
+                    title="{{#str}}opendrawerindex, core{{/str}}"
+                    aria-label="{{#str}}opendrawerindex, core{{/str}}"
+                    aria-expanded="false"
+                    {{/courseindexopen}}
+                    aria-controls="theme_boost-drawers-courseindex"
+                >
+                    <span class="snap-courseindex-toggle-open">
+                        <span class="dir-rtl-hide">{{#pix}} e/sidebar_left, core {{/pix}}</span>
+                        <span class="dir-ltr-hide">{{#pix}} e/sidebar_right, core {{/pix}}</span>
+                    </span>
+                    <span class="snap-courseindex-toggle-close">{{#pix}} e/cancel, core {{/pix}}</span>
+                </button>
+            </div>
+        </div>
         {{< theme_boost/drawer }}
             {{$id}}theme_boost-drawers-courseindex{{/id}}
             {{! Snap shows its own course TOC heading, so the expand/collapse all toggle sits beside the close button. }}
-            {{$drawerheading}}{{> theme_boost/courseindexdrawercontrols}}{{/drawerheading}}
+            {{$drawerheading}}{{{courseindexheading}}}{{> theme_boost/courseindexdrawercontrols}}{{/drawerheading}}
             {{$drawerclasses}}drawer drawer-left {{#courseindexopen}}show{{/courseindexopen}}{{/drawerclasses}}
             {{$drawercontent}}
                 {{{courseindex}}}
@@ -105,24 +140,6 @@
     <div id="page" data-region="mainpage" data-usertour="scroller" class="drawers {{#courseindexopen}}show-drawer-left{{/courseindexopen}} {{#blockdraweropen}}show-drawer-right{{/blockdraweropen}} drag-container">
         <div id="topofscroll" class="main-inner">
             <div class="drawer-toggles d-flex">
-                {{#courseindex}}
-                    <div class="drawer-toggler drawer-left-toggle open-nav d-print-none">
-                        <button
-                            class="btn btn-icon icon-size-3"
-                            data-toggler="drawers"
-                            data-action="toggle"
-                            data-target="theme_boost-drawers-courseindex"
-                            data-bs-toggle="tooltip"
-                            data-placement="right"
-                            data-activeselector="#theme_boost-drawers-courseindex.show"
-                            title="{{#str}}opendrawerindex, core{{/str}}"
-                        >
-                            <span class="visually-hidden">{{#str}}opendrawerindex, core{{/str}}</span>
-                            <span class="dir-rtl-hide">{{#pix}} e/sidebar_left, core {{/pix}}</span>
-                            <span class="dir-ltr-hide">{{#pix}} e/sidebar_right, core {{/pix}}</span>
-                        </button>
-                    </div>
-                {{/courseindex}}
                 {{#hasblocks}}
                     <div class="drawer-toggler drawer-right-toggle ms-auto d-print-none">
                         <button
@@ -171,3 +188,10 @@ require(['theme_boost/loader', 'theme_boost/drawer'], function(Loader, Drawer) {
     M.util.js_complete('theme_boost/loader');
 });
 {{/js}}
+{{#courseindex}}
+{{#js}}
+require(['theme_snap/activity_course_index'], function(CourseIndexToggle) {
+    CourseIndexToggle.init();
+});
+{{/js}}
+{{/courseindex}}

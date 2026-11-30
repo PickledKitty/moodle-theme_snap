@@ -1954,6 +1954,43 @@ JS;
     }
 
     /**
+     * Scroll an element (a scrolling panel, not the page) down by a number of pixels.
+     *
+     * @When /^I scroll "(?P<element_string>(?:[^"]|\\")*)" down by (?P<pixels_number>\d+) pixels$/
+     * @param string $element CSS selector of the element to scroll
+     * @param int $pixels
+     */
+    public function i_scroll_element_down_by($element, $pixels) {
+        $el = json_encode($element);
+        $this->getSession()->executeScript("document.querySelector($el).scrollBy({top: " . (int)$pixels .
+            ", behavior: 'instant'});");
+    }
+
+    /**
+     * Checks that an element (a sticky bar, say) is showing, and that nothing matching another selector shows through
+     * it: at points across the element, what's on top is the element itself somewhere, and never inside the other.
+     *
+     * @Then /^the element "(?P<element_string>(?:[^"]|\\")*)" should not be covered by "(?P<covering_string>(?:[^"]|\\")*)"$/
+     * @param string $element CSS selector of the element
+     * @param string $covering CSS selector of what mustn't show on top of it
+     * @throws Exception
+     */
+    public function element_should_not_be_covered_by($element, $covering) {
+        $el = json_encode($element);
+        $cov = json_encode($covering);
+        $found = $this->getSession()->evaluateScript("(function() { var el = document.querySelector($el);"
+            . " if (!el) { return 'not found'; } var b = el.getBoundingClientRect(), hits = [], shown = false;"
+            . " for (var fy of [0.2, 0.5, 0.8]) { for (var fx of [0.1, 0.3, 0.5, 0.7, 0.9]) {"
+            . " var top = document.elementFromPoint(b.left + b.width * fx, b.top + b.height * fy);"
+            . " if (top && el.contains(top)) { shown = true; }"
+            . " if (top && top.closest($cov)) { hits.push(top.textContent.trim().slice(0, 30)); } } }"
+            . " return shown ? hits.join(', ') : 'it is not showing'; })()");
+        if ($found !== '') {
+            throw new Exception("\"$covering\" shows on top of \"$element\": $found.");
+        }
+    }
+
+    /**
      * Checks that the bottom of an element is on screen, not below the bottom of the window. Waits up to 3 seconds,
      * as scripts may still be placing the element after a scroll.
      *

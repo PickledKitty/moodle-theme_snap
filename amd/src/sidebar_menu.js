@@ -209,12 +209,13 @@ const isPhoneCourseIndex = () => window.matchMedia('(max-width: 767.98px)').matc
 const fitCoursePageIndex = (element, stickyTop, visibleHeight) => {
     const top = `${stickyTop}px`;
     let fit = visibleHeight - Math.max(stickyTop, element.getBoundingClientRect().top);
-    // Below a tall page header there may be little room left: keep about 4 rows (10rem) of the list, even if the panel
-    // then reaches below the window until the page is scrolled a little. Focusing a row scrolls the page to it.
+    // Below a tall page header there may be little room left: keep about 3 rows (6rem) of the list, even if the panel
+    // then reaches below the window until the page is scrolled a little. Focusing a row scrolls the page to it. Not
+    // more, so on a 768px high screen the whole panel, footer and all, fits below the header.
     const list = element.querySelector(SELECTORS.COURSE_INDEX_LIST);
     if (list) {
         const rem = parseFloat(window.getComputedStyle(document.documentElement).fontSize);
-        const minimum = element.offsetHeight - list.offsetHeight + Math.min(list.scrollHeight, 10 * rem);
+        const minimum = element.offsetHeight - list.offsetHeight + Math.min(list.scrollHeight, 6 * rem);
         fit = Math.max(fit, minimum);
     }
     const height = `${Math.round(fit)}px`;

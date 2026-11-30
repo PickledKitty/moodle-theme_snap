@@ -89,11 +89,36 @@ Feature: Contents on phones, and searching it
     And I log in as "student1"
     When I am on the course main page for "C2"
     Then the bottom of "#theme_boost-drawers-courseindex" should be inside the window
-    And the bottom of "#snap-course-tools" should be inside the window
+    And the bottom of "#theme_boost-drawers-courseindex nav.courseindex" should be inside the window
     And I scroll the page down by 600 pixels
     And the bottom of "#theme_boost-drawers-courseindex" should be inside the window
-    And the bottom of "#snap-course-tools" should be inside the window
+    And the bottom of "#theme_boost-drawers-courseindex nav.courseindex" should be inside the window
     And the page should meet accessibility standards
+
+  @javascript @accessibility
+  Scenario: On a larger screen, Contents keeps Course Dashboard, its heading and its search at the top of an activity page while its list scrolls
+    Given the following "courses" exist:
+      | fullname | shortname | format | numsections | initsections |
+      | Course 2 | C2        | topics | 30          | 1            |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | student1 | C2     | student |
+    And the following "activities" exist:
+      | activity | name        | intro         | course | idnumber | section |
+      | page     | Course page | A page to see | C2     | pagec2   | 1       |
+    And I change viewport size to "1366x768"
+    And I log in as "student1"
+    And I am on the "Course page" "page activity" page
+    And I click on ".drawer-toggles .drawer-left-toggle button" "css_element"
+    And "#theme_boost-drawers-courseindex .snap-toc-heading" "css_element" should be visible
+    # Course Dashboard at the very top, then the heading's row, then the search.
+    And "Course Dashboard" "link" should exist in the "#theme_boost-drawers-courseindex .drawerheader" "css_element"
+    And "#toc-search-input" "css_element" should exist in the "#theme_boost-drawers-courseindex .drawerheader" "css_element"
+    When I scroll "#theme_boost-drawers-courseindex .drawercontent" down by 300 pixels
+    # The list scrolls below the header, not through it.
+    Then the element "#theme_boost-drawers-courseindex .snap-toc-heading" should not be covered by ".courseindex-item"
+    And the element "#toc-search-input" should not be covered by ".courseindex-item"
+    And the "#theme_boost-drawers-courseindex" "css_element" should meet accessibility standards
 
   @javascript @accessibility
   Scenario: The course index search finds an activity on the course page

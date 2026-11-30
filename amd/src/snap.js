@@ -571,15 +571,6 @@ define(['jquery', 'core/log', 'core/aria', 'theme_snap/headroom', 'theme_snap/ut
 
             // Listener for toc search.
             var dataList = $("#toc-searchables").find('li').clone(true);
-            if ($('#theme_boost-drawers-courseindex').length) {
-                str.get_strings([
-                    {key: 'tableofcontents', component: 'theme_snap'}
-                ]).done(function(stringsjs) {
-                    var headerDiv = $('<div class="snap-drawer-mobile-header"><h2>' +
-                        stringsjs[0] + '</h2></div>');
-                    $('#theme_boost-drawers-courseindex').prepend(headerDiv);
-                });
-            }
             $('#theme_boost-drawers-courseindex').on('keyup', '#toc-search-input', function() {
                 tocSearchCourse(dataList);
             });
@@ -701,7 +692,7 @@ define(['jquery', 'core/log', 'core/aria', 'theme_snap/headroom', 'theme_snap/ut
             }
 
             // Reset videos, when changing section (INT-18208).
-            $(document).on("click", ".section_footer a, .chapter-title, .toc-footer a", function() {
+            $(document).on("click", ".section_footer a, .chapter-title, .toc-footer a, #snap-course-tools", function() {
                 const videos = $('[title="watch"], .video-js, iframe:not([id])');
                 for (let i = 0; i < videos.length; i++) {
                     if (videos[i].classList.contains('video-js')) {

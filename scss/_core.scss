@@ -1926,15 +1926,11 @@ body > #page {
 
     // When Course Index is open.
     &.show-drawer-left {
+        // The content starts at the panel's edge (its width is #page-wrapper's, _toc.scss), less the row's own 4%
+        // margin; the column's and the section list's padding then keep it clear of the panel.
         @include media-breakpoint-up(lg) {
             #snap-course-wrapper > .row {
-                padding-left: 19.5em;
-            }
-        }
-
-        @media (min-width: 1346px) {
-            #snap-course-wrapper > .row {
-                padding-left: calc(30% + 1rem);
+                padding-left: calc(max(27%, 20em) - 4%);
             }
         }
 
@@ -1943,8 +1939,8 @@ body > #page {
             min-height: 100vh;
         }
 
-        // Hide toggledrawer when TOC is open.
-        .drawer-toggler {
+        // Hide toggledrawer when TOC is open; not the course index's own tab, which closes it again (_toc.scss).
+        .drawer-toggler:not(.snap-courseindex-toggle) {
             display: none;
         }
     }
@@ -8577,35 +8573,6 @@ body#page-mod-assign-grading.path-mod-assign .gradingtable {
 .drawer-toggles .drawer-right-toggle .btn:hover {
     padding-right: 20px;
 }
-.format-topics,
-.format-weeks {
-    .drawer.drawer-left.d-print-none .drawercontent {
-        padding-top: .4rem;
-    }
-}
-
-div#snap-course-wrapper #toc-desktop-menu-heading {
-    margin-bottom: 0;
-    border-bottom: 1px solid #dee2e6;
-    margin-top: 0.5rem;
-    // The same 1rem at each side, so the search box sits evenly in the panel.
-    margin-left: 1rem;
-    margin-right: 1rem;
-    #toc-search {
-      font-size: 1rem;
-    }
-    input {
-      font-size: 1.1rem;
-    }
-    h2, input {
-      // gray (#808080) was 3.95:1 on white; $body-color is 7.34:1.
-      color: $body-color;
-      @include dark-mode {
-        color: var(--bs-body-color);
-      }
-    }
-}
-
 .format-weeks .single-section .section-navigation,
 .format-topics .single-section .section-navigation {
     display: none!important;
@@ -8655,84 +8622,6 @@ li.section.main {
     img {
         opacity: 0.5;
     }
-}
-
-#toc-desktop-menu-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  width: 70%;
-
-  // "Table of contents" fits on one line beside Collapse all and the toggle at 1rem, on the course page and in the
-  // narrower panel on activity pages (the drawer header's height below is worked out from it).
-  h2 {
-    font-size: 1rem;
-    line-height: 1.2;
-  }
-}
-
-[id*="courseindex"].drawer-left .drawerheading,
-[id*="courseindex"].drawer-left .drawerheader .drawertoggle {
-  position: static;
-}
-
-// Collapse all and the panel's toggle, over the right of the heading's row (#toc-desktop-menu-heading): as tall as
-// that row (0.5rem margin + 0.5rem padding + its 1rem heading's line, twice over from the middle), with its contents
-// centred, so they line up with the heading.
-[id*="courseindex"].drawer-left .drawerheader {
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: calc(2 * (1rem + 1rem * 1.2 / 2));
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding-right: .5rem;
-
-  .drawerheadertop {
-    align-items: center;
-    height: 100%;
-    padding: 0;
-  }
-
-  // The toggle's sidebar icon is an image, so colour doesn't reach it: white on the toggle's brand colour.
-  .drawertoggle img.icon {
-    filter: brightness(0) invert(1);
-  }
-}
-
-// No padding above or below Collapse all and the toggle, which would put them off the middle of the row. Above
-// phone size only: on phones the header is the purple bar (_toc.scss).
-@media (min-width: 481px) {
-  #theme_boost-drawers-courseindex.drawer-left .drawerheader {
-    padding-top: 0;
-    padding-bottom: 0;
-
-    .drawerheadertop {
-      padding-top: 0;
-      padding-bottom: 0;
-    }
-
-    // Over Bootstrap's pb-2 utility, which is !important.
-    #courseindexdrawercontrols {
-      display: flex;
-      align-items: center;
-      padding-bottom: 0 !important;
-    }
-
-    // Room round the toggle's icon inside its circle.
-    .btn.drawertoggle {
-      width: 2rem;
-      height: 2rem;
-
-      img.icon {
-        width: 1rem;
-        height: 1rem;
-        margin: 0;
-      }
-    }
-  }
 }
 
 .modal {

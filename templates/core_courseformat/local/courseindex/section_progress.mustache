@@ -21,18 +21,19 @@
         "id": 23
     }
 }}
-{{! Section progress indicator }}
-<div class="snap-section-progress-wrapper"
+{{! At the right of the section's title row, after a divider: "2/5", and a tick once it's all done. Hidden until
+    section_progress_component has the numbers, which also points the section at it with aria-describedby, so
+    screen readers hear "Progress: 2/5" with the section's name. }}
+<span class="snap-section-progress-wrapper"
      id="snap-section-progress-{{id}}"
      data-sectionid="{{id}}"
-     style="display: none;">
-    <div class="snap-section-progress-content">
-        <i class="fa fa-circle-check snap-section-progress-icon" style="display: none;" aria-hidden="true"></i>
-        <span class="snap-section-progress-text">
-            {{#str}}progress, theme_snap{{/str}}: <span class="snap-section-progress-count">-/-</span>
-        </span>
-    </div>
-</div>
+     hidden>
+    <i class="fa fa-circle-check snap-section-progress-icon" hidden aria-hidden="true"></i>
+    <span class="snap-section-progress-text">
+        <span class="visually-hidden">{{#str}}progress, theme_snap{{/str}}:</span>
+        <span class="snap-section-progress-count">-/-</span>
+    </span>
+</span>
 {{#js}}
     require(['theme_snap/section_progress_component', 'core/config'], function(component, cfg) {
     // Initialize the component once for all sections when the first section is rendered.

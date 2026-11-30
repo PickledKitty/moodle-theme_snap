@@ -585,7 +585,7 @@ body.snap_drawer_open {
 @include media-breakpoint-down(md) {
     // Hidden, not just moved: Moodle also focuses the drawer's first toggle when it closes, and a hidden one
     // can't take focus, so focus goes back to the sidebar button.
-    body > #page .drawer-toggles .drawer-toggler.drawer-left-toggle {
+    .drawer-toggles .drawer-toggler.drawer-left-toggle {
         display: none;
     }
 

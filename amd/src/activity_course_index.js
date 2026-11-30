@@ -14,9 +14,10 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The course index on activity pages: its tab opens it and, in the same place, closes it again.
+ * The course index's tab, on the course page and activity pages: it opens the course index and, in the same place,
+ * closes it again, so it can be reopened without moving the pointer.
  *
- * The tab's label follows the drawer, and opening the drawer shows the current activity, opening
+ * The tab's label follows the drawer, and on activity pages opening the drawer shows the current activity, opening
  * its section if Snap's course index has it collapsed.
  *
  * @module     theme_snap/activity_course_index

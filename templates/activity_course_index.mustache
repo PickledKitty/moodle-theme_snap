@@ -21,32 +21,15 @@
     and not remembered, and a tab that opens it and closes it again from the same place.
 
     Context variables required for this template:
-    * courseindex - The course index, with Snap's search, progress bar and footer.
+    * courseindexheading - Its header: Course Dashboard, the search and the heading (theme_snap/course_toc_heading).
+    * courseindex - The course index, with Snap's progress bar and footer.
 
     Example context (json):
     {
         "courseindex": "<nav class='courseindex'>Course index</nav>"
     }
 }}
-{{< theme_boost/drawer }}
-    {{$id}}theme_boost-drawers-courseindex{{/id}}
-    {{$drawerheading}}{{> theme_boost/courseindexdrawercontrols}}{{/drawerheading}}
-    {{$drawerclasses}}drawer drawer-left{{/drawerclasses}}
-    {{$drawercontent}}
-        {{{courseindex}}}
-    {{/drawercontent}}
-    {{$drawerstate}}show-drawer-left{{/drawerstate}}
-    {{$tooltipplacement}}right{{/tooltipplacement}}
-    {{$closebuttontext}}{{#str}}closecourseindex, core{{/str}}{{/closebuttontext}}
-    {{$closebuttonicon}}
-        {{! A cross on phones, as on the sidebar's other panels; the sidebar icon beside its tab on wider screens. }}
-        <span class="d-md-none">{{#pix}} e/cancel, core {{/pix}}</span>
-        <span class="d-none d-md-inline">
-            <span class="dir-rtl-hide">{{#pix}} e/sidebar_left, core {{/pix}}</span>
-            <span class="dir-ltr-hide">{{#pix}} e/sidebar_right, core {{/pix}}</span>
-        </span>
-    {{/closebuttonicon}}
-{{/ theme_boost/drawer}}
+{{! Before the panel, so Tab goes from it straight into the panel. }}
 <div class="drawer-toggles d-flex">
     <div class="drawer-toggler drawer-left-toggle open-nav snap-courseindex-toggle d-print-none">
         <button
@@ -72,6 +55,25 @@
         </button>
     </div>
 </div>
+{{< theme_boost/drawer }}
+    {{$id}}theme_boost-drawers-courseindex{{/id}}
+    {{$drawerheading}}{{{courseindexheading}}}{{> theme_boost/courseindexdrawercontrols}}{{/drawerheading}}
+    {{$drawerclasses}}drawer drawer-left{{/drawerclasses}}
+    {{$drawercontent}}
+        {{{courseindex}}}
+    {{/drawercontent}}
+    {{$drawerstate}}show-drawer-left{{/drawerstate}}
+    {{$tooltipplacement}}right{{/tooltipplacement}}
+    {{$closebuttontext}}{{#str}}closecourseindex, core{{/str}}{{/closebuttontext}}
+    {{$closebuttonicon}}
+        {{! A cross on phones, as on the sidebar's other panels; the sidebar icon beside its tab on wider screens. }}
+        <span class="d-md-none">{{#pix}} e/cancel, core {{/pix}}</span>
+        <span class="d-none d-md-inline">
+            <span class="dir-rtl-hide">{{#pix}} e/sidebar_left, core {{/pix}}</span>
+            <span class="dir-ltr-hide">{{#pix}} e/sidebar_right, core {{/pix}}</span>
+        </span>
+    {{/closebuttonicon}}
+{{/ theme_boost/drawer}}
 {{#js}}
 require(['theme_snap/activity_course_index'], function(ActivityCourseIndex) {
     ActivityCourseIndex.init();

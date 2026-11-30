@@ -30,7 +30,8 @@ Feature: Testing course index drawer in theme_snap
     Given I log in as "admin"
     And I am on the course main page for "C1"
     And "#theme_boost-drawers-courseindex" "css_element" should be visible
-    And I click on ".drawertoggle" "css_element"
+    # Its tab at the left edge closes it, where it opens it.
+    And I click on ".snap-courseindex-toggle button" "css_element"
     And I log out
     Then I log in as "admin"
     And I am on the course main page for "C1"

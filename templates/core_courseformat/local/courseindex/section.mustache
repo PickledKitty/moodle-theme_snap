@@ -127,8 +127,8 @@
         <span class="courseindex-locked ms-1" data-for="cm_name">
             {{#pix}} t/locked, core, {{#str}} locked, course {{/str}} {{/pix}}
         </span>
+        {{> core_courseformat/local/courseindex/section_progress }}
     </div>
-    {{> core_courseformat/local/courseindex/section_progress }}
     <div id="courseindexcollapse{{number}}"
         data-for="section_collapse"
         class="courseindex-item-content collapse {{^indexcollapsed}}show{{/indexcollapsed}}"
