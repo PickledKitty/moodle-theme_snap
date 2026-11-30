@@ -487,6 +487,32 @@ li.section:focus {
       }
     }
 
+    // How the section shows in the course index (theme_snap/toc_sections): the text says what the item will do.
+    [data-action="snapTocFold"] .menu-action-text.optional,
+    [data-action="snapTocUnfold"] .menu-action-text.main,
+    [data-action="snapTocDivider"] .menu-action-text.optional,
+    [data-action="snapTocUndivider"] .menu-action-text.main {
+        display: none;
+    }
+
+    [data-action="snapTocFold"] .snap-tocfold {
+        &:after, &:before {
+            background-image: url([[pix:core|t/right]]);
+        }
+    }
+
+    [data-action="snapTocUnfold"] .snap-tocfold {
+        &:after, &:before {
+            background-image: url([[pix:core|t/left]]);
+        }
+    }
+
+    .snap-tocdivider {
+        &:after, &:before {
+            background-image: url([[pix:core|e/insert_horizontal_ruler]]);
+        }
+    }
+
     a.ajaxing:after {
         @include ajaxing(block, relative, 20px, 6px);
         background-image: none !important;
@@ -537,6 +563,28 @@ li.section:focus {
                     margin-left: 7em;
                 }
             }
+        }
+    }
+
+    // In the section's menu the icon's box holds the item's text as well: as wide as the text, so the menu grows to
+    // fit its longest item instead of cutting it off.
+    // Where the window is too narrow for that, the text wraps, lined up beside the icon (a hanging indent the icon's
+    // width, 1em and its margins).
+    .extra-actions-menu .dropdown-menu {
+        width: max-content;
+        max-width: calc(100vw - 4rem);
+    }
+
+    .extra-actions-menu .dropdown-item .menu-icon {
+        width: auto;
+        max-width: 100%;
+        white-space: normal;
+        padding-left: 1.7em;
+        text-indent: -1.7em;
+
+        &:before {
+            width: 1em;
+            min-height: 1em;
         }
     }
 

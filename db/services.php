@@ -123,4 +123,13 @@ $functions = [
         'loginrequired'   => true,
         'readonlysession' => true, // We don't modify the session.
     ],
+    'theme_snap_set_toc_section'                            => [
+        'classname'       => 'theme_snap\\webservice\\ws_set_toc_section',
+        'methodname'      => 'service',
+        'description'     => 'Fold a section into the one above in the course index, or put a line above it',
+        'type'            => 'write',
+        'ajax'            => true,
+        'loginrequired'   => true,
+        'capabilities'    => 'moodle/course:update',
+    ],
 ];

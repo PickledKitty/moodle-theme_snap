@@ -1213,7 +1213,8 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
     // An open section of the course index takes focus as a whole, so the ring goes round its title row rather than
     // its whole list (the rules above leave open sections out). 2px out, on the index's grey, so it shows round the
     // brand-coloured current section's row too.
-    .courseindex-section[aria-expanded="true"]:focus-visible > .courseindex-section-title {
+    .courseindex-section[aria-expanded="true"]:focus-visible > .courseindex-section-title,
+    .snap-toc-activities[aria-expanded="true"]:focus-visible {
         outline: 3px solid $brand-primary;
         outline-offset: 2px;
         border-radius: 0.5rem;

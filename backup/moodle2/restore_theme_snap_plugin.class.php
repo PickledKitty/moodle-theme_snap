@@ -41,6 +41,13 @@ class restore_theme_snap_plugin extends restore_theme_plugin {
     private array $pendingentries = [];
 
     /**
+     * Sections' course index settings collected during XML parsing.
+     *
+     * @var array[]
+     */
+    private array $pendingsections = [];
+
+    /**
      * Declares the XML path(s) this plugin is interested in.
      *
      * @return restore_path_element[]
@@ -50,6 +57,10 @@ class restore_theme_snap_plugin extends restore_theme_plugin {
             new restore_path_element(
                 'snap_toc_hidden_module',
                 $this->get_pathfor('/toc_hidden_modules/toc_hidden_module')
+            ),
+            new restore_path_element(
+                'snap_toc_section',
+                $this->get_pathfor('/toc_sections/toc_section')
             ),
         ];
     }
@@ -69,7 +80,21 @@ class restore_theme_snap_plugin extends restore_theme_plugin {
     }
 
     /**
-     * Resolves pending entries and inserts theme_snap_toc_hidden records.
+     * Collects one <toc_section> element for deferred processing.
+     *
+     * @param array|object $data The element data from the backup XML.
+     */
+    public function process_snap_toc_section($data) {
+        $data = (object) $data;
+        $this->pendingsections[] = [
+            'sectionid' => (int) $data->sectionid,
+            'folded' => !empty($data->folded),
+            'divider' => !empty($data->divider),
+        ];
+    }
+
+    /**
+     * Resolves pending entries and inserts theme_snap_toc_hidden and theme_snap_toc_sections records.
      *
      */
     public function after_restore_course() {
@@ -82,6 +107,15 @@ class restore_theme_snap_plugin extends restore_theme_plugin {
             }
 
             \theme_snap\toc_hidden::insert((int) $newcmid, $entry['timecreated']);
+        }
+
+        foreach ($this->pendingsections as $entry) {
+            // Old section id → new; 0/false if that section wasn't restored.
+            $newsectionid = $this->get_mappingid('course_section', $entry['sectionid']);
+            if (!$newsectionid) {
+                continue;
+            }
+            \theme_snap\toc_sections::save((int) $newsectionid, $entry['folded'], $entry['divider']);
         }
     }
 }

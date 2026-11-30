@@ -104,6 +104,17 @@ class event_handlers {
         $cache->delete($event->objectid);
         $cache = \cache::make('theme_snap', 'course_users_quiz_ungraded');
         $cache->delete($event->objectid);
+        // The deleted course's sections' course index settings.
+        toc_sections::delete_orphans();
+    }
+
+    /**
+     * Forget a deleted section's course index settings.
+     *
+     * @param \core\event\course_section_deleted $event
+     */
+    public static function course_section_deleted(\core\event\course_section_deleted $event) {
+        toc_sections::delete_section((int) $event->objectid);
     }
 
     /**

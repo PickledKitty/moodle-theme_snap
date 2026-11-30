@@ -23,6 +23,7 @@
  */
 
 import BaseSectionComponent from 'core_courseformat/local/courseindex/section';
+import {EVENT as TOC_SECTIONS_CHANGED} from 'theme_snap/toc_sections';
 
 export default class Component extends BaseSectionComponent {
 
@@ -46,6 +47,17 @@ export default class Component extends BaseSectionComponent {
     _refreshPageItem({element, state}) {
         super._refreshPageItem({element, state});
         this.handleActivityUpdates();
+    }
+
+    /**
+     * Update the section's number and the ids made from it, then have the course index fold and draw lines again,
+     * since a section's aria-owns is one of them.
+     *
+     * @param {Object} param the watcher details
+     */
+    _refreshNumberDependentIds(param) {
+        super._refreshNumberDependentIds(param);
+        document.dispatchEvent(new CustomEvent(TOC_SECTIONS_CHANGED));
     }
 
     /**

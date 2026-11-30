@@ -89,10 +89,15 @@ if (!$courseindex) {
     $courseindexopen = false;
 }
 
-// Pass hidden TOC activities list to JavaScript.
+// Pass hidden TOC activities list to JavaScript, and how sections show in the course index: folded into the section
+// above, a line above (theme_snap/toc_sections), and whether this user can change that.
+$tocsections = \theme_snap\toc_sections::get_for_course((int) ($COURSE->id ?? 0));
+$tocsectionscanedit = !empty($COURSE->id) && has_capability('moodle/course:update', context_course::instance($COURSE->id));
 $PAGE->requires->js_amd_inline("
     require(['core/config'], function(cfg) {
         cfg.hiddenTocActivities = " . json_encode($hiddencmids) . ";
+        cfg.snapTocSections = " . json_encode((object) $tocsections) . ";
+        cfg.snapTocCanEdit = " . json_encode($tocsectionscanedit) . ";
     });
 ");
 

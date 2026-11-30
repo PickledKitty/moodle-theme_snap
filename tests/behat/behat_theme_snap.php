@@ -2275,4 +2275,20 @@ JS;
         ], true);
         $step->persist(true);
     }
+
+    /**
+     * Fold a section into the section above it in the course index, or give it a line above there
+     * (theme_snap\toc_sections).
+     *
+     * @Given /^section "(?P<number>\d+)" of "(?P<shortname>[^"]*)" is (?P<setting>folded into the section above|lined) in the contents$/
+     * @param int $number
+     * @param string $shortname
+     * @param string $setting
+     */
+    public function section_is_set_in_the_contents(int $number, string $shortname, string $setting): void {
+        global $DB;
+        $courseid = $DB->get_field('course', 'id', ['shortname' => $shortname], MUST_EXIST);
+        $sectionid = $DB->get_field('course_sections', 'id', ['course' => $courseid, 'section' => $number], MUST_EXIST);
+        \theme_snap\toc_sections::set((int) $sectionid, $setting === 'lined' ? 'divider' : 'folded', true);
+    }
 }

@@ -73,6 +73,10 @@ $observers = [
         'eventname' => '\core\event\course_module_deleted',
         'callback'  => '\theme_snap\event_handlers::course_module_deleted',
     ],
+    [
+        'eventname' => '\core\event\course_section_deleted',
+        'callback'  => '\theme_snap\event_handlers::course_section_deleted',
+    ],
 
     // User level course completion events.
     [

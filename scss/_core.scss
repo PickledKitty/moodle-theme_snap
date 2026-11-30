@@ -8665,8 +8665,8 @@ li.section.main {
     }
 }
 
-// This hides TOC chevron for course sections without activities.
-.courseindex-section:not(:has(.courseindex-sectioncontent li)) .courseindex-chevron {
+// This hides TOC chevron for course sections without activities, unless sections are folded into it (_toc.scss).
+.courseindex-section:not(.snap-toc-hasfolded):not(:has(.courseindex-sectioncontent li)) .courseindex-chevron {
     visibility: hidden !important;
     pointer-events: none !important;
 }

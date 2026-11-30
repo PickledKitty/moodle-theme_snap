@@ -67,8 +67,9 @@ define(
                     }
                     let actionName = actionLink.dataset.action;
 
-                    // Check if we are clicking on action button, permalink & update had another observers.
-                    if (actionName === 'permalink' || actionName === 'update') {
+                    // Check if we are clicking on action button, permalink & update had another observers, and so do
+                    // the course index items (snapTocFold, snapTocDivider...: theme_snap/toc_sections).
+                    if (actionName === 'permalink' || actionName === 'update' || actionName.startsWith('snapToc')) {
                         return; // Do nothing.
                     }
                     // Initialize the reactive component to make available the action and avoid duplicate of actions.

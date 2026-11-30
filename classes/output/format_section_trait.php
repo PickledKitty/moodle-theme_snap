@@ -41,6 +41,8 @@ use theme_snap\renderables\course_action_section_move;
 use theme_snap\renderables\course_action_section_visibility;
 use theme_snap\renderables\course_action_section_delete;
 use theme_snap\renderables\course_action_section_highlight;
+use theme_snap\renderables\course_action_section_tocdivider;
+use theme_snap\renderables\course_action_section_tocfold;
 use theme_snap\renderables\course_action_section_permalink;
 use theme_snap\renderables\course_section_navigation;
 use theme_snap\sectionsactions;
@@ -563,6 +565,9 @@ trait format_section_trait {
         $highlightaction = new course_action_section_highlight($course, $section, $onsectionpage);
         $duplicateaction = new course_action_section_duplicate($course, $section, $onsectionpage);
         $permalinkaction = new course_action_section_permalink($course, $section, $onsectionpage);
+        // How the section shows in the course index, also with the arrows there (theme_snap/toc_sections).
+        $tocfoldaction = new course_action_section_tocfold($course, $section, $onsectionpage);
+        $tocdivideraction = new course_action_section_tocdivider($course, $section, $onsectionpage);
 
         $actions = array(
             $moveaction,
@@ -571,6 +576,8 @@ trait format_section_trait {
             $highlightaction,
             $duplicateaction,
             $permalinkaction,
+            $tocfoldaction,
+            $tocdivideraction,
         );
 
         foreach($actions as $action) {
@@ -1052,5 +1059,21 @@ trait format_section_trait {
     public function render_course_action_section_permalink(course_action_section_permalink $action) {
         $data = $action->export_for_template($this);
         return $this->render_from_template('theme_snap/course_action_section', $data);
+    }
+
+    /**
+     * @param course_action_section_tocfold $action
+     * @return string
+     */
+    public function render_course_action_section_tocfold(course_action_section_tocfold $action) {
+        return $this->render_from_template('theme_snap/course_action_section', $action->export_for_template($this));
+    }
+
+    /**
+     * @param course_action_section_tocdivider $action
+     * @return string
+     */
+    public function render_course_action_section_tocdivider(course_action_section_tocdivider $action) {
+        return $this->render_from_template('theme_snap/course_action_section', $action->export_for_template($this));
     }
 }

@@ -26,6 +26,14 @@
 import BaseSectionComponent from 'core_courseformat/local/courseindex/courseindex';
 import {setTOCVisibleSection} from 'theme_snap/section_asset_management';
 import {getHiddenTocActivities} from "theme_snap/repository";
+import {
+    apply as applyTocSections,
+    watch as watchTocSections,
+    revealCurrent,
+    init as initTocSections,
+    getStrings as getTocStrings,
+    EVENT as TOC_SECTIONS_CHANGED,
+} from 'theme_snap/toc_sections';
 
 export default class Component extends BaseSectionComponent {
 
@@ -54,6 +62,36 @@ export default class Component extends BaseSectionComponent {
         this._initTilesAnchorScroll();
         // In tiles format, keep the course index highlight in sync with AJAX tile switches.
         this._watchTileVisibilityChanges();
+        // Sections folded into the one above, and lines above sections.
+        this._initTocSections();
+    }
+
+    /**
+     * Fold sections into the one above and draw lines above them, as set for the course (theme_snap/toc_sections),
+     * now and whenever they or the section list change.
+     */
+    async _initTocSections() {
+        initTocSections();
+        const strings = await getTocStrings();
+        const refreshTree = () => this.contentTree?.refreshVisibleItemsCache();
+        this._applyTocSections = () => {
+            applyTocSections(this.element, strings);
+            refreshTree();
+        };
+        watchTocSections(this.element, refreshTree);
+        document.addEventListener(TOC_SECTIONS_CHANGED, this._applyTocSections);
+        this._applyTocSections();
+        revealCurrent(this.element, section => this._expandSectionNode({id: section.dataset.id}, true));
+    }
+
+    /**
+     * Refresh the section list, then fold and draw lines again.
+     *
+     * @param {object} param
+     */
+    _refreshCourseSectionlist(param) {
+        super._refreshCourseSectionlist(param);
+        this._applyTocSections?.();
     }
 
     /**
@@ -76,6 +114,12 @@ export default class Component extends BaseSectionComponent {
             contentTree.treeRoot.data('visibleItems', visibleItems);
         };
         contentTree.refreshVisibleItemsCache();
+
+        // The tree makes whatever takes focus inside a row its active item (core/tree handleFocus), so clicking a
+        // section's or activity's link gave the link aria-selected, which links can't have, and the Tab stop. The row
+        // is the tree item: it takes them instead.
+        const setActiveItem = contentTree.setActiveItem.bind(contentTree);
+        contentTree.setActiveItem = item => setActiveItem(item.closest('[role="treeitem"]'));
     }
 
     /**
@@ -91,6 +135,8 @@ export default class Component extends BaseSectionComponent {
     _refreshSectionCmlist({element}) {
         super._refreshSectionCmlist({element});
         this._filterHiddenActivitiesFromDOM();
+        // The Activities rows' counts (theme_snap/toc_sections).
+        this._applyTocSections?.();
 
         const config = require('core/config');
         getHiddenTocActivities(config.courseId)

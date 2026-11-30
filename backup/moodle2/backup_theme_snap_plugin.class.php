@@ -15,11 +15,11 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Backup plugin for theme_snap — persists TOC hidden activity settings.
+ * Backup plugin for theme_snap — persists TOC hidden activity settings, and how sections show in the course index.
  *
  * Moodle's backup system calls this plugin at course level for every installed
  * theme.  We collect all theme_snap_toc_hidden rows whose cmid belongs to the
- * course being backed up and embed them in the course backup XML.
+ * course being backed up, and the course's theme_snap_toc_sections rows, and embed them in the course backup XML.
  * @package   theme_snap
  * @category  backup
  * @copyright Copyright (c) 2026 Open LMS (https://www.openlms.net)
@@ -72,6 +72,20 @@ class backup_theme_snap_plugin extends backup_theme_plugin {
         // Register cmid as a course_module reference so the restore layer can
         // map old IDs to new ones automatically.
         $tochiddenmodule->annotate_ids('course_module', 'cmid');
+
+        // Repeating element: one entry per section folded into the one above, or with a line above it, in the course
+        // index. Restore maps the section ids (course_section).
+        $tocsections = new backup_nested_element('toc_sections');
+        $tocsection = new backup_nested_element('toc_section', ['id'], ['sectionid', 'folded', 'divider']);
+        $snapdata->add_child($tocsections);
+        $tocsections->add_child($tocsection);
+        $tocsection->set_source_sql(
+            "SELECT t.id, t.sectionid, t.folded, t.divider
+               FROM {theme_snap_toc_sections} t
+               JOIN {course_sections} cs ON cs.id = t.sectionid
+              WHERE cs.course = :courseid",
+            ['courseid' => backup::VAR_COURSEID]
+        );
 
         return $plugin;
     }
