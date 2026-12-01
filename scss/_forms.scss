@@ -584,3 +584,14 @@ form.mform {
         margin: 0.5em;
     }
 }
+// A switch after its label (Moodle's core/toggle with flex-row-reverse, such as the forum's Subscribe to forum): not
+// Bootstrap's left padding with the switch pulled back into it, which would leave its focus ring touching the label,
+// but a plain gap, so the ring clears it.
+.form-check.form-switch.flex-row-reverse {
+    padding-left: 0;
+    gap: 0.75rem !important; // Over the template's gap-6 utility, which is !important.
+
+    .form-check-input {
+        margin-left: 0;
+    }
+}

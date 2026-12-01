@@ -28,6 +28,20 @@ $font-size-root: 18px;
 $font-size-lg:   1.25rem;
 $font-size-sm:   .75rem;
 $font-size-xs:   .6rem;
+
+// Bootstrap's spacing scale, with a step 6 (3rem) as Boost's preset has: Moodle's templates use it, such as gap-6
+// beside the forum's Subscribe to forum switch, and my-6 and ps-6. Step 5 stays Bootstrap's 3rem (Boost's preset makes
+// it 2rem), so nothing that uses it changes.
+$spacer: 1rem !default;
+$spacers: (
+    0: 0,
+    1: $spacer * .25,
+    2: $spacer * .5,
+    3: $spacer,
+    4: $spacer * 1.5,
+    5: $spacer * 3,
+    6: $spacer * 3,
+) !default;
 $navbar-height: 60px !default;
 
 // -------------------------
