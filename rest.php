@@ -75,9 +75,6 @@ $router = new router();
 $controllerdir = __DIR__.'/classes/controller';
 $contfiles = scandir($controllerdir);
 foreach ($contfiles as $contfile) {
-    if ($contfile === 'addsection_controller.php') {
-        continue;
-    }
     $pattern = '/_controller.php$/i';
     if (preg_match($pattern, $contfile) !== 1) {
         continue;

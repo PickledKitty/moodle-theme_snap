@@ -292,9 +292,9 @@ Feature: When the moodle theme is set to Snap, cover image can be set for site a
         | Course 1 | C1        | 0        | topics |
     When I log in as "admin"
     And I am on the course main page for "C1"
-    And I follow "Create a new section"
-    And I set the field "newsection" to "New name"
-    And I press "Create section"
+    And I click on "Create new sections" "button"
+    And I set the field "How many sections?" to "1"
+    And I click on "Create" "button" in the ".modal-dialog" "css_element"
     And I wait until the page is ready
     Then I should see "Change cover image"
 

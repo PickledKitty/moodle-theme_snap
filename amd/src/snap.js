@@ -378,7 +378,6 @@ define(['jquery', 'core/log', 'core/aria', 'theme_snap/headroom', 'theme_snap/ut
             var navSelectors = [
                 '.section_footer a',
                 '#toc-search-results a',
-                '#snap-new-section',
                 '#snap-course-tools',
                 '#courseindex-content .courseindex-section-title a.courseindex-link'
             ].join(', ');

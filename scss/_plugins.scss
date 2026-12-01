@@ -1345,17 +1345,6 @@ body.pagelayout-admin.path-mod {
     }
 }
 
-section#snap-add-new-section #summary-editor_ifr {
-    height: 100%;
-}
-
-section#snap-add-new-section #summary-editor_parent #summary-editor_tbl {
-    display: table;
-    flex-flow: row wrap;
-    align-items: center;
-    border-collapse: collapse;
-}
-
 // Margin to fix the border cut out when PLD tabs are getting focused.
 #page-local-pld-view {
     div#pld_main a.tabLink.yui3-tab-label.yui3-tab-content,

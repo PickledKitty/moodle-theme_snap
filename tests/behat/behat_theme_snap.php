@@ -266,63 +266,17 @@ class behat_theme_snap extends behat_base {
     }
 
     /**
+     * Create a section at the end of a course, with the course index's Create new sections dialog.
+     *
      * @param string $shortname - course shortname
      * @Given /^I create a new section in course "(?P<shortname>(?:[^"]|\\")*)"$/
-     * @return array
      */
     public function i_create_a_new_section_in_course($shortname) {
-
         $this->i_am_on_course_page($shortname);
-        $this->execute('behat_general::click_link', ['Create a new section']);
-        $this->execute('behat_forms::i_set_the_field_to', ['Title', 'New section title']);
-        $this->execute('behat_general::i_click_on', ['Create section', 'button']);
-        $this->execute('behat_general::i_change_window_size_to', ['window', 'medium']);
-    }
-
-    /**
-     * @param string $shortname - course shortname
-     * @Given /^I create a new section in course "(?P<shortname>(?:[^"]|\\")*)" with content$/
-     * @return array
-     */
-    public function i_create_a_new_section_in_course_with_content($shortname) {
-        global $USER, $CFG;
-
-        $origuser = $USER;
-        $USER = $this->get_session_user();
-
-        $context = context_user::instance($USER->id);
-
-        $fs = get_file_storage();
-        // Prepare file record object.
-        $fileinfo = array(
-            'contextid' => $context->id,
-            'component' => 'user',
-            'filearea' => 'private',
-            'itemid' => 0,
-            'filepath' => '/',
-            'filename' => 'test.png', );
-
-        $fs->create_file_from_pathname($fileinfo, $CFG->dirroot . "/theme/snap/tests/fixtures/testpng.png");
-
-        $this->i_am_on_course_page($shortname);
-        $this->execute('behat_general::click_link', ['Create a new section']);
-        $this->execute('behat_forms::i_set_the_field_to', ['Title', 'New section with content']);
-        $javascript = "var value = document.getElementById('summary-editor_ifr').contentDocument.querySelectorAll('body');";
-        $javascript .= "document.getElementById('summary-editor_ifr').contentDocument.body.innerHTML = '<p>New section contents</p>';";
-        $this->getSession()->executeScript($javascript);
-        $this->execute('behat_general::i_change_window_size_to', ['window', 'medium']);
-        $this->execute('behat_general::i_click_on', ['Image', 'button']);
-        $this->execute('behat_general::i_click_on', ['Browse repositories', 'button']);
-        $this->execute('behat_general::i_click_on_in_the', ['Private files', 'link', '.fp-repo-area', 'css_element']);
-        $this->execute('behat_general::i_click_on', ['test.png', 'link']);
-        $this->execute('behat_general::i_click_on', ['Select this file', 'button']);
-        $this->execute('behat_forms::i_set_the_field_to', ["How would you describe this image to someone who can't see it?", 'File test']);
+        $this->execute('behat_general::i_click_on', ['Create new sections', 'button']);
+        $this->execute('behat_forms::i_set_the_field_to', ['How many sections?', '1']);
+        $this->execute('behat_general::i_click_on_in_the', ['Create', 'button', '.modal-dialog', 'css_element']);
         $this->execute('behat_general::wait_until_the_page_is_ready');
-        $javascript = "document.querySelector('button.tiny_image_urlentrysubmit').click()";
-        $this->getSession()->executeScript($javascript);
-        $javascript = "document.querySelector('input[type=\"submit\"].btn.btn-primary[name=\"addtopic\"][value=\"Create section\"]').click();";
-        $this->getSession()->executeScript($javascript);
-        $USER = $origuser;
     }
 
     /**
@@ -2290,5 +2244,33 @@ JS;
         $courseid = $DB->get_field('course', 'id', ['shortname' => $shortname], MUST_EXIST);
         $sectionid = $DB->get_field('course_sections', 'id', ['course' => $courseid, 'section' => $number], MUST_EXIST);
         \theme_snap\toc_sections::set((int) $sectionid, $setting === 'lined' ? 'divider' : 'folded', true);
+    }
+
+    /**
+     * Make an activity one of a course's course completion requirements (with completion on for the course).
+     *
+     * @Given /^course completion of "(?P<shortname>[^"]*)" needs the activity "(?P<activity>[^"]*)"$/
+     * @param string $shortname
+     * @param string $activity The activity's name.
+     */
+    public function course_completion_needs_the_activity(string $shortname, string $activity): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
+        $courseid = $DB->get_field('course', 'id', ['shortname' => $shortname], MUST_EXIST);
+        $DB->set_field('course', 'enablecompletion', 1, ['id' => $courseid]);
+        $cm = null;
+        foreach (get_fast_modinfo($courseid)->get_cms() as $candidate) {
+            if ($candidate->name === $activity) {
+                $cm = $candidate;
+                break;
+            }
+        }
+        if (!$cm) {
+            throw new \Behat\Mink\Exception\ExpectationException("No activity \"$activity\" in $shortname", $this->getSession());
+        }
+        // update_config() takes its data by reference.
+        $data = (object) ['id' => $courseid, 'criteria_activity' => [$cm->id => 1]];
+        (new \completion_criteria_activity())->update_config($data);
+        rebuild_course_cache($courseid);
     }
 }

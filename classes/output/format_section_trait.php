@@ -45,7 +45,6 @@ use theme_snap\renderables\course_action_section_tocdivider;
 use theme_snap\renderables\course_action_section_tocfold;
 use theme_snap\renderables\course_action_section_permalink;
 use theme_snap\renderables\course_section_navigation;
-use theme_snap\sectionsactions;
 
 trait format_section_trait {
 
@@ -236,8 +235,6 @@ trait format_section_trait {
                 $sections .= $output;
                 $sections .= html_writer::end_tag('ul');
                 $output = $sections;
-                // Output the "Add new section" form.
-                $output .= $this->add_new_section_form($course);
             }
             return $output;
         }
@@ -781,166 +778,6 @@ trait format_section_trait {
      */
     public function render_course_section_navigation(course_section_navigation $navigation) {
         return $this->render_from_template('theme_snap/course_section_navigation', $navigation);
-    }
-
-    /**
-     * Render a form to create a new course section, prompting for basic info.
-     *
-     * @return string
-     */
-    private function add_new_section_form($course) {
-
-        $course = course_get_format($course)->get_course();
-        $actions = new sectionsactions($course);
-        $context = context_course::instance($course->id);
-        if (!has_capability('moodle/course:update', $context)) {
-            return '';
-        }
-
-        $url = new moodle_url('/theme/snap/index.php', array(
-            'sesskey'  => sesskey(),
-            'action' => 'addsection',
-            'contextid' => $context->id,
-        ));
-
-        $required = '';
-        $defaulttitle = get_string('title', 'theme_snap');
-        $sectionnum = $actions->get_last_section_number_public(false);
-        if ($course->format === 'topics') {
-            // Make sure that section does not have leading or trailing spaces and at least one character.
-            $required = 'required pattern=".*\S+.*"';
-        } else {
-            // Take this part of code from /course/format/weeks/lib.php on functions
-            // @codingStandardsIgnoreLine
-            // get_section_name($section) and get_section_dates($section).
-            $oneweekseconds = 60 * 60 * 24 * 7;
-            // Hack alert. We add 2 hours to avoid possible DST problems. (e.g. we go into daylight
-            // savings and the date changes.
-            $startdate = $course->startdate + (60 * 60 * 2);
-            $dates = new stdClass();
-            $dates->start = $startdate + ($oneweekseconds * $sectionnum);
-            $dates->end = $dates->start + $oneweekseconds;
-            // We subtract 24 hours for display purposes.
-            $dates->end = ($dates->end - (60 * 60 * 24));
-            $dateformat = get_string('strftimedateshort');
-            $weekday = userdate($dates->start, $dateformat);
-            $endweekday = userdate($dates->end, $dateformat);
-            $datesection = $weekday.' - '.$endweekday;
-        }
-        $heading = get_string('addanewsection', 'theme_snap');
-        $output = "<section id='snap-add-new-section' class='clearfix' tabindex='-1'>
-        <h3>$heading</h3>";
-        $output .= html_writer::start_tag('form', array(
-            'method' => 'post',
-            'action' => $url->out_omit_querystring(),
-        ));
-        $output .= html_writer::input_hidden_params($url);
-        $output .= '<div class="mb-3">';
-        $output .= "<label for='newsection' class='visually-hidden'>".get_string('title', 'theme_snap')."</label>";
-        if ($course->format === 'topics') {
-            $output .= '<input id="newsection" type="text" maxlength="250" name="newsection" '.$required;
-            $output .= ' placeholder="'.s(get_string('title', 'theme_snap')).'">';
-        } else {
-            $output .= '<h3>'.$defaulttitle.': '.$datesection.'</h3>';
-        }
-        $output .= '</div>';
-        $output .= '<div class="mb-3">';
-        $output .= '<label for="summary">'.get_string('contents', 'theme_snap').'</label>';
-
-        $options = array(
-            'subdirs' => 0,
-            'maxbytes' => 0,
-            'maxfiles' => EDITOR_UNLIMITED_FILES,
-            'context' => $context,
-        );
-        $draftitemid = file_get_submitted_draft_itemid('summary');
-        $currenttext = file_prepare_draft_area($draftitemid, $context->id, 'course', 'section', null, $options);
-
-        $output .= $this->print_editor('summary', 'summary-editor', $currenttext, $draftitemid, $options);
-        $output .= html_writer::empty_tag('input', array(
-            'type' => 'hidden',
-            'name' => 'draftitemid',
-            'value' => $draftitemid,
-        ));
-
-        $output .= '</div>';
-        $output .= html_writer::empty_tag('input', array(
-            'type' => 'submit',
-            'class' => 'btn btn-primary',
-            'name' => 'addtopic',
-            'value' => get_string('createsection', 'theme_snap'),
-        ));
-
-        $message = get_string('cancel');
-        $attr = array('class' => 'btn btn-secondary', 'id' => 'cancel-new-section', 'type' => 'button');
-        $output .= html_writer::tag('button', $message, $attr);
-
-        $output .= html_writer::end_tag('form');
-        $output .= '</section>';
-        return $output;
-    }
-
-    /**
-     * Returns the HTML for an editor with file management
-     *
-     * @param string $id The id to use fort he textarea element
-     * @param string $name Name to use for the textarea element
-     * @param string $currenttext Initial content to display in the textarea
-     * @param int $draftitemid the id of the draft area to use
-     * @param array $options text and file options ('subdirs'=>false, 'forcehttps'=>false)
-     * @return string
-     */
-    private function print_editor($name, $id, $currenttext, $draftitemid, $options) {
-        global $OUTPUT;
-
-        editors_head_setup();
-        $editor = editors_get_preferred_editor(FORMAT_HTML);
-        $editor->set_text($currenttext);
-
-        $args = new stdClass();
-        $args->accepted_types = array('image');
-        $args->return_types = (FILE_INTERNAL | FILE_EXTERNAL);
-        $args->context = $options['context'];
-        $args->env = 'filepicker';
-
-        $imageoptions = initialise_filepicker($args);
-        $imageoptions->context = $options['context'];
-        $imageoptions->client_id = uniqid();
-        $imageoptions->maxbytes = $options['maxfiles'];
-        $imageoptions->env = 'editor';
-        $imageoptions->itemid = $draftitemid;
-
-        $args->accepted_types = array('video', 'audio');
-        $mediaoptions = initialise_filepicker($args);
-        $mediaoptions->context = $options['context'];
-        $mediaoptions->client_id = uniqid();
-        $mediaoptions->maxbytes  = $options['maxfiles'];
-        $mediaoptions->env = 'editor';
-        $mediaoptions->itemid = $draftitemid;
-
-        $args->accepted_types = '*';
-        $linkoptions = initialise_filepicker($args);
-        $linkoptions->context = $options['context'];
-        $linkoptions->client_id = uniqid();
-        $linkoptions->maxbytes  = $options['maxfiles'];
-        $linkoptions->env = 'editor';
-        $linkoptions->itemid = $draftitemid;
-
-        $fpoptions['image'] = $imageoptions;
-        $fpoptions['media'] = $mediaoptions;
-        $fpoptions['link'] = $linkoptions;
-
-        $editor->use_editor('summary-editor', $options, $fpoptions);
-
-        $context = [
-            'id' => $id,
-            'name' => $name,
-            'value' => $currenttext,
-            'rows' => 15,
-            'cols' => 65,
-        ];
-
-        return $OUTPUT->render_from_template('core_form/editor_textarea', $context);
     }
 
     /**

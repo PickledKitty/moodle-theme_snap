@@ -134,7 +134,7 @@ define(
                 currentSectionId = new URLSearchParams(window.location.search).get('id');
             }
             if (!currentSectionId) {
-                var sectionIdSel = '.section.main.state-visible, #coursetools.state-visible, #snap-add-new-section.state-visible';
+                var sectionIdSel = '.section.main.state-visible, #coursetools.state-visible';
                 var shownSection = $(sectionIdSel);
                 // Formats rendered through Snap's own section_header() carry the section id in
                 // data-id, but format_tiles renders its own markup and names it data-sectionid

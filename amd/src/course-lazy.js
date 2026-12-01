@@ -112,12 +112,11 @@ define(
         var switchSectionVisibility = function(section, modid = null) {
             var visibleSections = $(
                 'ul.sections > .section.main.state-visible,' +
-                '#coursetools.state-visible,' +
-                '#snap-add-new-section.state-visible'
+                '#coursetools.state-visible'
             );
 
             let sectiontarget = '';
-            if (section === '#coursetools' || section === '#snap-add-new-section') {
+            if (section === '#coursetools') {
                 sectiontarget = section;
             } else if (section !== '') {
                 // We use SectionID to identify the section to show.
@@ -186,11 +185,6 @@ define(
                 sectionID = sectionIdByNum !== undefined ? String(sectionIdByNum) : String(sectionNum);
             }
 
-            // If #snap-add-new-section was visible, remove that in favor of the course section.
-            if (document.getElementById('snap-add-new-section')) {
-                document.getElementById('snap-add-new-section').classList.remove('state-visible');
-            }
-
             if ((sectionID === '' || sectionID === undefined)
             && (location.pathname.endsWith('/course/section.php') || location.pathname.endsWith('/course/view.php'))) {
                 if (self.courseConfig.sectionid !== undefined) {
@@ -209,8 +203,8 @@ define(
             // cached copy therefore cannot be trusted to still reflect the current state, so we
             // always re-fetch subsections from the server instead of reusing whatever is cached.
             var isDelegatedSection = sectionAssetManagement.isDelegatedSection(sectionID);
-            if (hashSection === '#coursetools' || hashSection === '#snap-add-new-section') {
-                // Make visible the Dashboard or New section Form.
+            if (hashSection === '#coursetools') {
+                // Make visible the Dashboard.
                 switchSectionVisibility(hashSection, null);
             } else if (sectionID !== '' && (isDelegatedSection || !($sectionNode.length > 0))) {
                 if (isDelegatedSection && $sectionNode.length > 0) {
@@ -310,12 +304,5 @@ define(
         init();
         modchooserSectionLinks();
 
-        // Handle cancel button for add new section form.
-        const cancelBtn = document.getElementById('cancel-new-section');
-        if (cancelBtn) {
-            cancelBtn.addEventListener('click', function() {
-                window.location.hash = '';
-            });
-        }
     };
 });

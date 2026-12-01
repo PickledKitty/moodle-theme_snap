@@ -118,7 +118,7 @@ Feature: Testing course index drawer in theme_snap
     And I should see "Quiz 1"
     And I should see "Quiz 2"
     And I should see "Quiz 3"
-    And I should see "Create a new section"
+    And I should see "Create new sections"
     And I should see "Course Dashboard"
 
   @javascript
@@ -138,7 +138,7 @@ Feature: Testing course index drawer in theme_snap
     And I should see "Quiz 1"
     And I should see "Quiz 2"
     And I should see "Quiz 3"
-    And I should see "Create a new section"
+    And I should see "Create new sections"
     And I should see "Course Dashboard"
 
   @javascript

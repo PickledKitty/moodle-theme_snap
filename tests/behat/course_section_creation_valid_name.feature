@@ -70,34 +70,6 @@ Feature: When the moodle theme is set to Snap, section names should not be empty
     And "body#page-course-editsection" "css_element" should not exist
 
   @javascript
-  Scenario: When creating a section, the name should be at least one character.
-    And I log in as "teacher1"
-    And I am on the course main page for "C1"
-    And I click on "#snap-new-section" "css_element"
-    #"Only spaces" name not allowed
-    And I set the field with xpath "//input[@id=\"newsection\"]" to " "
-    And I press "Create section"
-    And "section#snap-add-new-section" "css_element" should be visible
-    #Names with leading spaces are allowed
-    And I set the field with xpath "//input[@id=\"newsection\"]" to "  New section"
-    And I press "Create section"
-    And I wait until the page is ready
-    And "section#snap-add-new-section" "css_element" should not be visible
-    #Names with trailing spaces are allowed
-    And I click on "#snap-new-section" "css_element"
-    And I set the field with xpath "//input[@id=\"newsection\"]" to "New section    "
-    And I press "Create section"
-    And I wait until the page is ready
-    And "section#snap-add-new-section" "css_element" should not be visible
-    #Valid name is allowed
-    And I click on "#snap-new-section" "css_element"
-    And I set the field with xpath "//input[@id=\"newsection\"]" to "New section"
-    And I press "Create section"
-    And I wait until the page is ready
-    And "section#snap-add-new-section" "css_element" should not be visible
-    And I follow "New section"
-
-  @javascript
   Scenario: When creating a section in weekly format, changing the name should update TOC.
     Given I log in as "admin"
     And I am on the course main page for "C1"

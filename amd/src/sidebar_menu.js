@@ -819,8 +819,9 @@ const setupEventListeners = () => {
         }, 100);
     }, true);
     document.addEventListener('keydown', e => {
-        // Something in the panel (a menu, search results) has used this Escape already.
-        if (e.key !== 'Escape' || e.defaultPrevented) {
+        // Something in the panel (a menu, search results) has used this Escape already. Or it closed a dialog opened
+        // from the panel, which gives focus back to the panel as it closes: the panel stays open.
+        if (e.key !== 'Escape' || e.defaultPrevented || e.target.closest?.('.modal')) {
             return;
         }
         for (const [panelSelector, closeSelector] of ESCAPE_PANELS) {

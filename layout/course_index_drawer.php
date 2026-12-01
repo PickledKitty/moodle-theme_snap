@@ -28,7 +28,7 @@ use theme_snap\renderables\course_toc_module;
 
 defined('MOODLE_INTERNAL') || die();
 
-global $OUTPUT, $PAGE, $COURSE, $USER;
+global $CFG, $OUTPUT, $PAGE, $COURSE, $USER;
 
 if (isloggedin()) {
     $courseindexopen = (get_user_preferences('drawer-open-index', true) == true);
@@ -73,9 +73,40 @@ $tocheading = $OUTPUT->render_from_template('theme_snap/course_toc_heading', [
 ]);
 // Not on activity pages: the new section's form is on the course page.
 if ($canaddnewsection && empty($snapactivitycourseindex)) {
+    // Create new sections: how many more the site's maximum allows (Moodle's own sub-sections don't count).
+    $maxsections = (int) get_config('moodlecourse', 'maxsections') ?: 52;
+    $numsections = count(get_fast_modinfo($COURSE)->get_listed_section_info_all()) - 1;
+    // Hide all sections: how many of the activities course completion needs are in the sections it hides (all but
+    // General, with Moodle's own sub-sections counted in the section they're in), so its confirmation can say so.
+    // On a site whose course completion leaves out activities once they've been hidden for a while
+    // (completion_rt_hidden_long_enough()), hiding them can complete learners, so it says that, and how long.
+    require_once($CFG->libdir . '/completionlib.php');
+    $hiddencriteria = 0;
+    $completioninfo = new completion_info($COURSE);
+    if ($completioninfo->is_enabled()) {
+        $modinfo = get_fast_modinfo($COURSE);
+        foreach ($completioninfo->get_criteria(COMPLETION_CRITERIA_TYPE_ACTIVITY) as $criterion) {
+            $cm = $modinfo->cms[$criterion->moduleinstance] ?? null;
+            if (!$cm) {
+                continue;
+            }
+            $section = $cm->get_section_info();
+            while ($section && $section->is_delegated()) {
+                $section = $section->get_component_instance()?->get_parent_section();
+            }
+            if ($section && $section->section > 0) {
+                $hiddencriteria++;
+            }
+        }
+    }
+    $completiondelay = function_exists('completion_rt_hidden_long_enough') && function_exists('completion_rt_delay')
+        ? format_time(completion_rt_delay()) : '';
     $tocfooter = $OUTPUT->render_from_template('theme_snap/course_toc_footer', (object) [
         'canaddnewsection' => true,
         'imgurladdnewsection' => $OUTPUT->image_url('pencil', 'theme'),
+        'maxnewsections' => max(0, $maxsections - $numsections),
+        'hiddencriteria' => $hiddencriteria,
+        'completiondelay' => $completiondelay,
     ]);
 }
 

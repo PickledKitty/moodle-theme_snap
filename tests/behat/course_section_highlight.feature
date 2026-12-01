@@ -120,11 +120,11 @@ Feature: When the moodle theme is set to Snap, teachers can toggle the currently
       And I click on "#extra-actions-dropdown-1" "css_element"
       And I click on "#section-1 .snap-delete" "css_element"
       Then I should not see "Highlighted"
-      And I follow "Create a new section"
-      And I set the field "newsection" to "Test new section"
-      And I press "Create section"
+      And I click on "Create new sections" "button"
+      And I set the field "How many sections?" to "1"
+      And I click on "Create" "button" in the ".modal-dialog" "css_element"
       And I wait until the page is ready
-      Then I should see "Test new section"
+      Then I should see "New section"
       And I should see " Highlighted"
 
   @javascript

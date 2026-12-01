@@ -104,6 +104,21 @@ export default class Component extends BaseSectionComponent {
         }
     }
     /**
+     * Reload a section whose visibility changed, if it's on the page. Snap's course page has only some of the course's
+     * sections, and core leaves its pending reload open for one that isn't (hiding all sections from the course
+     * index's footer changes them all); a section not on the page is fetched as it is when it's shown.
+     *
+     * @param {Object} param
+     * @param {Object} param.element the section's state
+     */
+    _reloadSection(param) {
+        if (!this.getElement(this.selectors.SECTION, param.element.id)) {
+            return;
+        }
+        super._reloadSection(param);
+    }
+
+    /**
      * Override _scrollHandler to do nothing, so it does not make Weird jumps in the course while navigating.
      */
     _scrollHandler() {
