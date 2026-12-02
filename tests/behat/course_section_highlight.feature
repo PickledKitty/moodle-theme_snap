@@ -125,7 +125,8 @@ Feature: When the moodle theme is set to Snap, teachers can toggle the currently
       And I click on "Create" "button" in the ".modal-dialog" "css_element"
       And I wait until the page is ready
       Then I should see "New section"
-      And I should see " Highlighted"
+      # Moodle removes the highlight with the section it was on, so a new section isn't highlighted either.
+      And I should not see "Highlighted"
 
   @javascript
   Scenario: Admin sees hidden highlighted section when entering course, student sees general section

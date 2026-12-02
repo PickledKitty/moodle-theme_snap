@@ -68,7 +68,7 @@ Feature: Manual completion updates page wihout reload.
     And I click on "//a[@class='snap-conditional-tag']" "xpath_element"
     And I should see "Not available unless: The activity Test assignment1 is marked complete"
     And I go to section 1 of course "C1"
-    And I should see "Section 1 is not available"
+    And I should see "Not available unless: The activity Test assignment2 is marked complete"
     And I should not see "Test assignment3"
     And I go to section 2 of course "C1"
     And I should not see "Test assignment4"
@@ -86,7 +86,7 @@ Feature: Manual completion updates page wihout reload.
     Then I should not see "Not available unless: The activity Test assignment2 is marked complete"
     And I should see "Test assignment3"
     And I go to section 2 of course "C1"
-    Then I should see "Section 2 is not available"
+    Then I should see "Not available unless: The activity Test assignment3 is marked complete"
     And I follow "Section 1"
     # Test chained activity completion when section has become visible
     When I mark the activity "Test assignment3" as complete
@@ -101,12 +101,12 @@ Feature: Manual completion updates page wihout reload.
     And I scroll to the top
     Then I should see "Conditional" in TOC item 2
     And I go to section 2 of course "C1"
-    Then I should see "Section 2 is not available"
+    Then I should see "Not available unless: The activity Test assignment3 is marked complete"
     When I follow "General"
     When I mark the activity "Test assignment2" as incomplete
     Then I should see "Conditional" in TOC item 1
     And I go to section 1 of course "C1"
-    Then I should see "Section 1 is not available"
+    Then I should see "Not available unless: The activity Test assignment2 is marked complete"
     Examples:
       | Option     |
       | 0          |

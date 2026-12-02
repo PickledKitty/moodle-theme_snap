@@ -36,4 +36,30 @@ html:has(body.behat-site) {
         position: relative;
         z-index: 2;
     }
+
+    // Moodle's Behat styles (debug.scss) put the sticky footer in the page's flow. In Snap's two-column forms it then
+    // started beside the columns, its Save buttons pushed past the window's right edge, and its box over the form, so
+    // clicks on either were intercepted. Below the columns instead, full width and not slid down, as in short windows
+    // (_core.scss).
+    #sticky-footer.stickyfooter {
+        clear: both;
+        transform: none;
+        box-shadow: none;
+        width: 100%;
+    }
+
+    // Snap's Previous / Next activity bar stays at the bottom of the window on wider screens (_course.scss), where it
+    // covered buttons the browser had scrolled just into view at the bottom, such as Add discussion topic. In the
+    // page's flow instead, as Moodle's Behat styles do for the sticky footer.
+    .activity-navigation {
+        position: static;
+    }
+
+    // On the course page Moodle's page footer comes with the course index's template (theme_boost/drawers), inside
+    // its wrapper, which takes the width of what's in it; test sites show the footer's contents. With the course index
+    // closed the wrapper should be just the strip by its tab, but the footer made it about 225px wide, over the page's
+    // left edge, so clicks there (a section's Move link) landed on it. Without the footer while the index is closed.
+    &.path-course-view #page:not(.show-drawer-left) #page-wrapper #page-footer {
+        display: none;
+    }
 }

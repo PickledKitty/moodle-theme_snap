@@ -492,6 +492,51 @@ body.path-site .block.block_settings {
     }
 }
 
+// Moodle 5's Edit mode switch (.mds-switch): its real checkbox widened to cover the switch, still invisible, so a click
+// there lands on it, as Boost does (theme/boost/scss/moodle/primarynavigation.scss, which Snap doesn't load). Moodle's
+// own "I turn editing mode on/off" Behat steps click the checkbox itself, which was a 1x1px box under the switch's
+// label, so their clicks were intercepted.
+.editmode-switch-form .mds-switch {
+    // Positioning context for .mds-switch-input's widened hit box below.
+    position: relative;
+}
+
+.editmode-switch-form .mds-switch-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    clip: auto;
+    opacity: 0;
+    cursor: pointer;
+
+    // The widened, positioned input above now paints above the non-positioned
+    // .mds-switch-control, so real pointer hover lands on the input rather than on
+    // .mds-switch-control as the design system's own `.mds-switch-input:not(:disabled) +
+    // .mds-switch-control:hover` selectors expect. Re-declare the same hover treatment keyed
+    // off the input's own :hover state instead, so the track/thumb still respond to hover.
+    &:not(:disabled):hover + .mds-switch-control .mds-switch-track {
+        background-color: var(--mds-bg-switch-track-hover);
+        color: var(--mds-bg-switch-track-hover);
+    }
+
+    &:not(:disabled):hover + .mds-switch-control .mds-switch-thumb {
+        background-color: var(--mds-bg-switch-thumb-hover);
+    }
+
+    &:checked:not(:disabled):hover + .mds-switch-control .mds-switch-track {
+        background-color: var(--mds-bg-interactive-primary-hover);
+        color: var(--mds-bg-interactive-primary-hover);
+    }
+
+    &:checked:not(:disabled):hover + .mds-switch-control .mds-switch-thumb {
+        background-color: var(--mds-bg-interactive-primary-default-light);
+    }
+}
+
 // Edit mode toggle, off state. brandcolor only styles :checked, so gating this on
 // $customisenavbar left the off state on Bootstrap's #bfbfbf knob (1.84:1). #767676 is 4.54:1.
 $setmode-off-color: #767676;

@@ -161,8 +161,8 @@ Feature: When the moodle theme is set to Snap, teachers can toggle the visibilit
     And I click on "#section-1 .snap-visibility[data-action='sectionHide']" "css_element"
     Then I should see "Hidden from students"
     And "#section-1 .snap-visibility" "css_element" should be visible
-    And I open "SubsectionExample" actions menu
-    And I click on "View" "link" in the "SubsectionExample" activity
+    # Moodle 5.3's sub-section menu has no View item; the course index opens it.
+    And I click on "SubsectionExample" "link" in the "#courseindex" "css_element"
     And I wait until the page is ready
     And ".section.main.state-visible .snap-visibility" "css_element" should not be visible
     # Showing the parent again should restore the subsection's own visibility toggle.
@@ -171,8 +171,8 @@ Feature: When the moodle theme is set to Snap, teachers can toggle the visibilit
     And I wait until the page is ready
     And I click on "#section-1 .snap-visibility[data-action='sectionShow']" "css_element"
     And I wait until "#section-1 .snap-visibility[data-action='sectionHide']" "css_element" exists
-    And I open "SubsectionExample" actions menu
-    And I click on "View" "link" in the "SubsectionExample" activity
+    # Moodle 5.3's sub-section menu has no View item; the course index opens it.
+    And I click on "SubsectionExample" "link" in the "#courseindex" "css_element"
     And I wait until the page is ready
     Then ".section.main.state-visible .snap-visibility" "css_element" should be visible
 

@@ -74,12 +74,16 @@ Feature: Check that the correct tab order and focus exists for the page.
     And I click on "Expand all" "link"
     And I follow "Collapse all"
     And I scroll to the bottom
-    Then "#fgroup_id_buttonar" "css_element" should appear after the "div.collapsible-actions" "css_element"
+    # Moodle 5.3 puts the form's buttons in its sticky footer, without the group's old id.
+    Then "#id_submitbutton2" "css_element" should appear after the "div.collapsible-actions" "css_element"
 
   @javascript @accessibility
   Scenario: Snap drawers should follow their logical tab order.
-    Given I log in as "admin"
-    And I am on site homepage
+    # The site home itself, not the Dashboard that test sites send logged-in users to.
+    Given the following config values are set as admin:
+      | enablemyhome | 1 |
+    And I log in as "admin"
+    And I visit "/?redirect=0"
     And I click on "#admin-menu-trigger" "css_element"
     And I press the tab key
     Then I should see "Site home settings"

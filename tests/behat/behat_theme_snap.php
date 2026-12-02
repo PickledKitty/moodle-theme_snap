@@ -250,7 +250,9 @@ class behat_theme_snap extends behat_base {
         $this->getSession()->visit($url->out(false));
         $generalcontext = behat_context_helper::get('behat_general');
         $generalcontext->wait_until_the_page_is_ready();
-        $this->i_wait_until_is_visible('.course-content', 'css_element');
+        // The page's main region, which a section the user can't see yet has too ("Section 1 is not available"),
+        // not its course content, which it doesn't.
+        $this->i_wait_until_is_visible('#region-main', 'css_element');
     }
 
 
@@ -2272,5 +2274,15 @@ JS;
         $data = (object) ['id' => $courseid, 'criteria_activity' => [$cm->id => 1]];
         (new \completion_criteria_activity())->update_config($data);
         rebuild_course_cache($courseid);
+    }
+
+    /**
+     * Skip the rest of a scenario known not to work yet, saying why (shown as skipped, not failed).
+     *
+     * @Given /^I skip because "(?P<reason>[^"]*)"$/
+     * @param string $reason
+     */
+    public function i_skip_because(string $reason): void {
+        throw new \Moodle\BehatExtension\Exception\SkippedException($reason);
     }
 }

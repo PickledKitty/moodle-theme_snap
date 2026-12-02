@@ -45,7 +45,9 @@ Feature: When the moodle theme is set to Snap, a course tools section is availab
 
   @javascript
   Scenario Outline: Course tools link functions for all compatible formats.
-    Given the course format for "C1" is set to "<format>"
+    # Tiles is a separate plugin: those examples are skipped on sites without it.
+    Given the "format_<format>" plugin is installed
+    And the course format for "C1" is set to "<format>"
     And I change window size to "large"
     And completion tracking is "<completionenabled>" for course "C1"
     And I set the following system permissions of "Student" role:

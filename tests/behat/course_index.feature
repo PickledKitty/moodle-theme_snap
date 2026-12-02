@@ -106,7 +106,7 @@ Feature: Testing course index drawer in theme_snap
     And I am on the course main page for "C1"
     And I follow "Section 5"
     # The course index should accompany the user, all the way down.
-    And I should see "Contents"
+    And I should see "Table of contents" in the "#theme_boost-drawers-courseindex" "css_element"
     And I should see "SubAssign 1"
     And I should see "SubAssign 2"
     And I should see "SubAssign 3"
@@ -126,7 +126,7 @@ Feature: Testing course index drawer in theme_snap
     Given I log in as "admin"
     And I am on the course main page for "C1"
     And I switch editing mode on
-    And I should see "Contents"
+    And I should see "Table of contents" in the "#theme_boost-drawers-courseindex" "css_element"
     And I should see "SubAssign 1"
     And I should see "SubAssign 2"
     And I should see "SubAssign 3"
