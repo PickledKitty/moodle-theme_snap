@@ -116,10 +116,6 @@ $progressbar = $OUTPUT->render_from_template('theme_snap/course_toc_progress_bar
 
 $courseindex = $progressbar . core_course_drawer() . $tocfooter;
 
-if (!$courseindex) {
-    $courseindexopen = false;
-}
-
 // Pass hidden TOC activities list to JavaScript, and how sections show in the course index: folded into the section
 // above, a line above (theme_snap/toc_sections), and whether this user can change that.
 $tocsections = \theme_snap\toc_sections::get_for_course((int) ($COURSE->id ?? 0));
@@ -141,6 +137,9 @@ if (!empty($snapactivitycourseindex)) {
 } else {
     $templatecontext = [
         'iscourseindex' => true,
+        // The panel always has its header (Course Dashboard, the heading), even in formats without Moodle's course
+        // index (social, single activity), where its list is empty.
+        'hascourseindex' => true,
         'courseindexheading' => $tocheading,
         'courseindex' => $courseindex,
         'courseindexopen' => $courseindexopen,

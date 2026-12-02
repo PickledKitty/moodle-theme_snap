@@ -568,6 +568,21 @@ define(['jquery', 'core/log', 'core/aria', 'theme_snap/headroom', 'theme_snap/ut
                 headroom.init();
             }
 
+            // The Edit mode switch goes to its page's address once it has saved the mode (core/edit_switch,
+            // data-pageurl), but Snap's course page changes its address as you move between sections without reloading,
+            // so you'd land back on the course's first section. Reload the page as it is now instead, so you stay on the
+            // same section or the Course Dashboard (whose address differs only by #coursetools, which a plain redirect
+            // wouldn't even reload). The page stays busy for Behat until it has reloaded.
+            document.addEventListener('core/edit_switch/editModeSet', function(e) {
+                if (!e.target.closest || !e.target.closest('.editmode-switch-form')) {
+                    return;
+                }
+                e.preventDefault();
+                M.util.js_pending('theme_snap/editmode:reload');
+                e.target.setAttribute('disabled', true);
+                window.location.reload();
+            });
+
             // Listener for toc search.
             var dataList = $("#toc-searchables").find('li').clone(true);
             $('#theme_boost-drawers-courseindex').on('keyup', '#toc-search-input', function() {

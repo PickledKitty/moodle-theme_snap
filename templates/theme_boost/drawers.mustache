@@ -26,6 +26,7 @@
     * sidepreblocks - HTML for the blocks
     * hasblocks - true if there are blocks on this page
     * courseindexopen - true if the nav drawer should be open on page load
+    * hascourseindex - Whether to draw the course index panel (its header is always there)
     * courseindexheading - The course index's header: Course Dashboard, its search and its heading
     * regionmainsettingsmenu - HTML for the region main settings menu
     * hasregionmainsettingsmenu - There is a region main settings menu on this page.
@@ -43,6 +44,7 @@
         "sidepreblocks": "<h2>Blocks html goes here</h2>",
         "hasblocks":true,
         "courseindexopen": true,
+        "hascourseindex": true,
         "navdraweropen": false,
         "blockdraweropen": true,
         "regionmainsettingsmenu": "",
@@ -58,7 +60,7 @@
 
     {{{ output.standard_top_of_body_html }}}
 
-    {{#courseindex}}
+    {{#hascourseindex}}
         {{! Before the panel, so Tab goes from it straight into the panel. }}
         <div class="drawer-toggles d-flex">
             {{! Opens the course index, and closes it again from the same place (theme_snap/activity_course_index). }}
@@ -114,7 +116,7 @@
                 </span>
             {{/closebuttonicon}}
         {{/ theme_boost/drawer}}
-    {{/courseindex}}
+    {{/hascourseindex}}
     {{#hasblocks}}
         {{< theme_boost/drawer }}
             {{$id}}theme_boost-drawers-blocks{{/id}}
@@ -188,10 +190,10 @@ require(['theme_boost/loader', 'theme_boost/drawer'], function(Loader, Drawer) {
     M.util.js_complete('theme_boost/loader');
 });
 {{/js}}
-{{#courseindex}}
+{{#hascourseindex}}
 {{#js}}
 require(['theme_snap/activity_course_index'], function(CourseIndexToggle) {
     CourseIndexToggle.init();
 });
 {{/js}}
-{{/courseindex}}
+{{/hascourseindex}}

@@ -180,6 +180,11 @@ trait format_section_trait {
             $sectionnumber = optional_param('section', -1, PARAM_INT);
             $currentsection = null;
             $onsectionpage = false;
+            // A section the user can't see yet: Moodle's restricted section page (course/section/{id}/restricted)
+            // has no id in its address, but gives the section to the course format.
+            if ($sectionid === -1 && str_ends_with($PAGE->pagetype, '-restricted') && $courseformat->get_sectionid()) {
+                $sectionid = (int) $courseformat->get_sectionid();
+            }
 
             if (str_contains($PAGE->pagetype, 'course-view-section') && $sectionid !== -1) { // For section.php render
                 $sectionrecord = $DB->get_record('course_sections', ['id' => $sectionid], '*', MUST_EXIST);
@@ -235,6 +240,12 @@ trait format_section_trait {
                 $sections .= $output;
                 $sections .= html_writer::end_tag('ul');
                 $output = $sections;
+            }
+            // Moodle's restricted section page doesn't wrap the content in .course-content as course/section.php does,
+            // and Snap's section switching needs it: without it, opening another section from there left this one on
+            // the page too.
+            if (str_ends_with($PAGE->pagetype, '-restricted')) {
+                $output = html_writer::div($output, 'course-content');
             }
             return $output;
         }
@@ -681,6 +692,12 @@ trait format_section_trait {
             if ($sectionid == $section->id) {
                 $sectionstyle .= ' state-visible';
             }
+        }
+
+        // Moodle's restricted section page: the section it's for, which it gives the course format.
+        if (str_ends_with($PAGE->pagetype, '-restricted') && course_get_format($course)->get_sectionid() == $section->id
+                && strpos($sectionstyle, 'state-visible') === false) {
+            $sectionstyle .= ' state-visible';
         }
 
         // SHAME - the tabindex is intefering with moodle js.
