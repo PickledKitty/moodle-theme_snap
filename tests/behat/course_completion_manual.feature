@@ -112,6 +112,27 @@ Feature: Manual completion updates page wihout reload.
       | 0          |
       | 1          |
 
+  @javascript @accessibility
+  Scenario: With the keyboard, marking an activity done says what it unlocks, and keeps the focus on its button
+    Given I log in as "admin"
+    And I am on the course main page for "C1"
+    And I restrict course asset "Test assignment2" by completion of "Test assignment1"
+    And I log out
+    And I log in as "student1"
+    And I am on the course main page for "C1"
+    And "[data-action='toggle-manual-completion'][data-activityname='Test assignment2']" "css_element" should not exist
+    When I set the focus on the "[data-action='toggle-manual-completion'][data-activityname='Test assignment1']" "css_element"
+    And I press the enter key
+    Then I should see "Now available: Test assignment2"
+    And "[data-action='toggle-manual-completion'][data-activityname='Test assignment2']" "css_element" should exist
+    And the focused element is "[data-action='toggle-manual-completion'][data-activityname='Test assignment1']" "css_element"
+    And the page should meet accessibility standards
+    # Undone: locked again, without reloading the page either.
+    When I press the enter key
+    Then I should see "No longer available: Test assignment2"
+    And "[data-action='toggle-manual-completion'][data-activityname='Test assignment2']" "css_element" should not exist
+    And the focused element is "[data-action='toggle-manual-completion'][data-activityname='Test assignment1']" "css_element"
+
   @javascript
   Scenario: Course progress bar is displayed and updated depending on the course completion.
     Given I log in as "admin"

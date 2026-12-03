@@ -32,6 +32,8 @@ import Pending from 'core/pending';
 import Config from 'core/config';
 import Templates from 'core/templates';
 import {debounce} from 'core/utils';
+import {add as addToast} from 'core/toast';
+import {getString} from 'core/str';
 
 class SnapCmItem extends CmItem {
     /**
@@ -119,6 +121,123 @@ export default class Component extends BaseSectionComponent {
     }
 
     /**
+     * Also re-draw what a change in availability affects: a section whose restrictions changed, and an activity that
+     * the user can now open or no longer can (its card, its Mark as done button, its "Not available unless").
+     * Activities new to a section's list are added by core. The course index updates its own lock icons.
+     *
+     * @returns {Array} of watchers
+     */
+    getWatchers() {
+        const watchers = super.getWatchers();
+        if (!this.reactive.supportComponents) {
+            return watchers;
+        }
+        return [
+            ...watchers,
+            {watch: `section.hasrestrictions:updated`, handler: ({element}) => {
+                this._availabilityChanged(element.title, !element.hasrestrictions);
+                this._reloadSectionSoon(element.id);
+            }},
+            {watch: `cm.uservisible:updated`, handler: ({element}) => {
+                this._availabilityChanged(element.name, element.uservisible);
+                this._reloadSectionSoon(element.sectionid);
+            }},
+            {watch: `cm.hascmrestrictions:updated`, handler: ({element}) => this._reloadSectionSoon(element.sectionid)},
+        ];
+    }
+
+    /**
+     * Note a section or activity that a completion has just made available or unavailable, to announce them together
+     * once their sections are re-drawn (_reloadSectionSoon). Only after a completion (_completionHandler), not when a
+     * teacher changes the restrictions.
+     *
+     * @param {String} name The section's or activity's name
+     * @param {Boolean} available
+     */
+    _availabilityChanged(name, available) {
+        if (this.availabilityChanges) {
+            this.availabilityChanges[available ? 'available' : 'unavailable'].push(name);
+        }
+    }
+
+    /**
+     * Re-draw a section once for all the availability changes in it. The whole section, not the activity: core's
+     * activity fragment refuses an activity the user can't open, so one that's locked again can't be re-drawn alone.
+     *
+     * @param {Number} sectionId
+     */
+    _reloadSectionSoon(sectionId) {
+        this.sectionsToReload = this.sectionsToReload ?? new Set();
+        this.sectionsToReload.add(sectionId);
+        this.reloadSectionsSoon = this.reloadSectionsSoon ?? debounce(() => {
+            const ids = [...this.sectionsToReload];
+            this.sectionsToReload.clear();
+            ids.map(id => this.reactive.state.section.get(id))
+                .filter(section => section)
+                .forEach(section => {
+                    // Focus goes back to what had it once the section is re-drawn (_indexContents).
+                    const focused = document.activeElement;
+                    if (this.getElement(this.selectors.SECTION, section.id)?.contains(focused)) {
+                        this.refocus = focused.dataset.cmid && focused.dataset.action
+                            ? `[data-action="${focused.dataset.action}"][data-cmid="${focused.dataset.cmid}"]`
+                            : (focused.id ? `#${CSS.escape(focused.id)}` : null);
+                    }
+                    this._reloadSection({element: section});
+                });
+            this._announceAvailability();
+        }, 200, {pending: true});
+        this.reloadSectionsSoon();
+    }
+
+    /**
+     * A manual completion that other activities or sections depend on. Core reloads the whole page for it
+     * (core_course/view), which loses the learner's place, so it stops here: the course's state is fetched again, and
+     * the watchers above re-draw what it unlocked or locked. Core re-draws the button without saying it has dependants
+     * (data-withavailability), so they're remembered from its first toggle.
+     *
+     * @param {CustomEvent} event core_course:manualcompletiontoggled
+     */
+    _completionHandler(event) {
+        super._completionHandler(event);
+        // Core replaces the button that was pressed, and focus with it: back to the new one.
+        if (!document.activeElement || document.activeElement === document.body) {
+            event.target.focus?.();
+        }
+        const cmid = Number(event.detail?.cmid);
+        if (parseInt(event.detail?.withAvailability)) {
+            this.cmsWithDependants = this.cmsWithDependants ?? new Set();
+            this.cmsWithDependants.add(cmid);
+        }
+        if (this.cmsWithDependants?.has(cmid)) {
+            event.stopPropagation();
+            this.availabilityChanges = {available: [], unavailable: []};
+            this.reactive.dispatch('courseState');
+        }
+    }
+
+    /**
+     * Say what a completion made available or unavailable, in a toast (a live region, so screen readers hear it too).
+     */
+    async _announceAvailability() {
+        const changes = this.availabilityChanges;
+        this.availabilityChanges = null;
+        if (!changes) {
+            return;
+        }
+        // Names come from the course's state as HTML (formatted names).
+        const text = html => {
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            return div.textContent.trim();
+        };
+        for (const [key, names] of Object.entries({nowavailable: changes.available, nolongeravailable: changes.unavailable})) {
+            if (names.length) {
+                addToast(await getString(key, 'theme_snap', names.map(text).join(', ')));
+            }
+        }
+    }
+
+    /**
      * Override _scrollHandler to do nothing, so it does not make Weird jumps in the course while navigating.
      */
     _scrollHandler() {
@@ -126,6 +245,14 @@ export default class Component extends BaseSectionComponent {
     }
 
     _indexContents() {
+        // A section re-drawn with the focus in it (_reloadSectionSoon): focus goes to the same control in the new one.
+        if (this.refocus && (!document.activeElement || document.activeElement === document.body)) {
+            const target = this.element.querySelector(this.refocus);
+            if (target) {
+                this.refocus = null;
+                target.focus();
+            }
+        }
         // Let's use our Snap Section to use our CSS selectors.
         this._scanIndex(
             this.selectors.SECTION,
