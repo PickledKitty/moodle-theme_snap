@@ -19,10 +19,14 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax_notification', './cropper'],
-    function($, log, ajax, notification, ajaxNotify, Cropper) {
+define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax_notification', './cropper',
+    'core/pending'],
+    function($, log, ajax, notification, ajaxNotify, Cropper, Pending) {
 
-        var savedImageURL = $('#page-header').css("background-image");
+        // The header's cover image, or 'none'. Without one the header band has a gradient (_brandcolor.scss), which
+        // isn't a cover image.
+        var savedImageURL = /^url\(/.test($('#page-header').css('background-image'))
+            ? $('#page-header').css('background-image') : 'none';
         var temporalImageURL = 'none';
         var temporalImageID = 0;
         var temporalFileName = '';
@@ -61,13 +65,28 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
         };
 
         /**
+         * Take the cover image off the header: back to the header's own background (the band's gradient, _brandcolor.scss),
+         * or none while the page's style still has a cover image that's just been deleted.
+         */
+        var clearHeaderImage = function() {
+            $('#page-header').css('background-image', '');
+            if (/^url\(/.test($('#page-header').css('background-image'))) {
+                $('#page-header').css('background-image', 'none');
+            }
+        };
+
+        /**
          * First state - image selection button visible.
          */
         var state1 = function() {
             temporalImageURL = 'none';
             temporalImageID = 0;
             temporalFileName = '';
-            $('#page-header').css('background-image', savedImageURL);
+            if (savedImageURL === 'none') {
+                clearHeaderImage();
+            } else {
+                $('#page-header').css('background-image', savedImageURL);
+            }
             if (savedImageURL === "none") {
                 $('.path-course-view #page-header, .path-course-index #page-header').removeClass('mast-image');
                 $('.path-course-view #page-header .breadcrumb-item a').removeClass('mast-breadcrumb');
@@ -142,9 +161,8 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
          */
         var aspectRatioOptions = function() {
             cropperRatio = 0;
-            if ($('#page-course-view-topics, #page-course-view-weeks, #page-course-index-category,' +
-                '#page-course-view-tiles, #page-course-view-section-topics, #page-course-view-section-weeks,' +
-                '#page-course-view-section-tiles').length) {
+            // A course's page or section page in any format, or a category's page.
+            if ($('body.pagelayout-course, #page-course-index-category').length) {
                 cropperRatio = 6;
             } else if ($('#page-site-index').length) {
                 cropperRatio = 3;
@@ -167,17 +185,11 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
             let coverImageCropperDesc = M.util.get_string('coverimagecropperdesc', 'theme_snap');
             let coverImageSettingsWarning = M.util.get_string('coverimagesettingswarning', 'theme_snap');
             let browseRepositories = M.util.get_string('browserepositories', 'theme_snap');
-            let accessibilityTitle = M.util.get_string('coverimageaccessibilitytitle', 'theme_snap');
-            let contrastLabel = M.util.get_string('coverimagecontrastlabel', 'theme_snap');
-            let contrastTip = M.util.get_string('coverimagecontrasttip', 'theme_snap');
-            let titleLengthLabel = M.util.get_string('coverimagetitlelengthlabel', 'theme_snap');
-            let titleLengthTip = M.util.get_string('coverimagetitlelengthtip', 'theme_snap');
             let requirementsTitle = M.util.get_string('coverimagerequirementstitle', 'theme_snap');
             let formatsReq = M.util.get_string('coverimageformatsreq', 'theme_snap');
             let sizeReq = M.util.get_string('coverimagesizereq', 'theme_snap', maxbytesstr);
-            let isCourse = $('#page-course-view-topics, #page-course-view-weeks,' +
-                '#page-course-view-tiles, #page-course-view-section-topics, #page-course-view-section-weeks,' +
-                '#page-course-view-section-tiles').length > 0;
+            // A course's page or section page, in any format.
+            let isCourse = $('body.pagelayout-course').length > 0;
             let isCategory = $('#page-course-index-category').length > 0;
             let aspectRatioReq = M.util.get_string(
                 (isCourse || isCategory) ? 'coverimageaspectratiocourse' : 'coverimageaspectratiosite',
@@ -203,15 +215,6 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
                 '<div class="mb-1 snap_cover_image_dialogue">' +
                     '<p class="snap_cover_image_description mb-3">' + description + '</p>' +
 
-                    '<div class="alert alert-info snap_cover_image_accessibility_alert mb-3"' +
-                        ' role="alert" style="border-radius:0.5rem;">' +
-                        '<strong>' + accessibilityTitle + '</strong>' +
-                        '<ul class="mb-0 mt-1 pl-3">' +
-                            '<li><strong>' + contrastLabel + '</strong> ' + contrastTip + '</li>' +
-                            '<li><strong>' + titleLengthLabel + '</strong> ' + titleLengthTip + '</li>' +
-                        '</ul>' +
-                    '</div>' +
-
                     '<div class="card bg-light p-3 mb-3 snap_cover_image_specs"' +
                         ' style="border-radius:0.5rem;">' +
                         '<h6 class="font-weight-bold mb-2">' + requirementsTitle + '</h6>' +
@@ -222,10 +225,10 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
                         '</ul>' +
                     '</div>' +
 
-                    '<p class="text-dark small mb-3 snap_cover_image_cropper_warning">' +
-                        '<i class="fa fa-exclamation-triangle" aria-hidden="true"></i> ' +
+                    // On course pages: the cards' image (theme_snap/card_image).
+                    (isCourse ? '<p class="small mb-3 snap_cover_image_cropper_warning">' +
                         coverImageSettingsWarning +
-                    '</p>' +
+                    '</p>' : '') +
 
                     '<div class="input-group input-append w-100 mb-3 justify-content-center snap_cover_image_options">' +
                         '<button class="btn btn-secondary mr-2 snap_cover_image_browser"' +
@@ -363,7 +366,7 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
                                 $('#page-header').removeClass('mast-image');
                                 $('#page-header .breadcrumb-item a').removeClass('mast-breadcrumb');
                                 $('#page-header').data('servercoverfile', 'none');
-                                $('#page-header').css('background-image', 'none');
+                                clearHeaderImage();
                                 confirmationDialogue.hide();
                             },
                             fail: function(response) {
@@ -493,6 +496,10 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
                 }
                 // Load the preview image.
                 loadPreviewImage(params, courseShortName, categoryId);
+                // A course's title is under its cover image, not on it: no need to check their contrast.
+                if ($('body.pagelayout-course').length) {
+                    return;
+                }
                 var ajaxParams = {};
                 ajaxParams.fileid = temporalImageID;
                 ajaxParams.imagefilename = temporalFileName;
@@ -584,6 +591,8 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
                     ajaxParams.originalimageurl = temporalImageURL;
                 }
 
+                // Saving, from the crop to the server's answer (so Behat waits for it).
+                var pending = new Pending('theme_snap/cover_image:save');
                 cropper.getCroppedCanvas().toBlob((blob) => {
                     var reader = new FileReader();
                     reader.readAsDataURL(blob);
@@ -611,11 +620,13 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
                                     $('#page-header .breadcrumb-item a').addClass('mast-breadcrumb');
                                     $('#page-header').data('servercoverfile', $('#page-header').css('background-image'));
                                     $('#snap-changecoverimageconfirmation .ok').off("click");
+                                    pending.resolve();
 
                                 },
                                 fail: function(response) {
                                     state1();
                                     ajaxNotify.ifErrorShowBestMsg(response);
+                                    pending.resolve();
                                 }
                             }
                         ], true, true);

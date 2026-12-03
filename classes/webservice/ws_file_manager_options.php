@@ -70,8 +70,9 @@ class ws_file_manager_options extends external_api {
         $fpoptions->context = $context;
         $fpoptions->client_id = uniqid();
         $fpoptions->areamaxbytes = get_max_upload_file_size($CFG->maxbytes);
-        $fpoptions->env = 'filemanager';
-        $fpoptions->magicscope = $context;
+        // A file picker on its own: with 'filemanager', Moodle's file picker shows its upload progress in a file
+        // manager (magicscope), which there isn't, and the upload stops with an error.
+        $fpoptions->env = 'filepicker';
         $fpoptions->itemid = file_get_unused_draft_itemid();
 
         $optionsencoded = json_encode($fpoptions);

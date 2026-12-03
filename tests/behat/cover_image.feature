@@ -142,8 +142,11 @@ Feature: When the moodle theme is set to Snap, cover image can be set for site a
     Given the following "users" exist:
       | username | firstname | lastname | email                |
       | user1    | User      | 1        | user1@example.com    |
+    # The site home itself, not the Dashboard that test sites send logged-in users to.
+    And the following config values are set as admin:
+      | enablemyhome | 1 |
     And I log in as "admin"
-    And I am on site homepage
+    And I visit "/?redirect=0"
     Then I should not see "Change cover image"
     And I click on "#admin-menu-trigger" "css_element"
     And I switch edit mode in Snap
@@ -183,7 +186,7 @@ Feature: When the moodle theme is set to Snap, cover image can be set for site a
     # Test non admin user can't change site image.
     And I log out
     And I log in as "user1"
-    And I am on site homepage
+    And I visit "/?redirect=0"
     Then I should not see "Change cover image"
 
   @javascript
@@ -226,7 +229,7 @@ Feature: When the moodle theme is set to Snap, cover image can be set for site a
     Then I should not see "Change cover image"
 
   @javascript
-  Scenario: A warning will be presented if the cover image in a course constrast is not compliant with WG3
+  Scenario: No contrast warning for a course's cover image, as the course's title isn't on it
     Given the following "courses" exist:
       | fullname | shortname | category | format |
       | Course 1 | C1        | 0        | topics |
@@ -243,17 +246,11 @@ Feature: When the moodle theme is set to Snap, cover image can be set for site a
     And I click on "#snap-coverfiles" "css_element"
     And I click on "Upload a new image" "button" in the "Image properties" "dialogue"
     And I upload "/theme/snap/tests/fixtures/testpng_small.png" to the file picker for Snap
-    Then I should see "This image could have contrast problems due not compliance with the WCAG 2.0 minimum ratio value 4.5:1."
-    And I click on "#id_snap_cover_image_save_button" "css_element"
-    And I wait until ".btn.ok" "css_element" is visible
-    And I click on ".btn.ok" "css_element"
-    And I click on "#snap-coverfiles" "css_element"
-    And I click on "Upload a new image" "button" in the "Image properties" "dialogue"
-    And I upload "/theme/snap/tests/fixtures/black_cover.jpg" to the file picker for Snap
-    And I click on "#id_snap_cover_image_save_button" "css_element"
-    And I wait until ".btn.ok" "css_element" is visible
-    And I click on ".btn.ok" "css_element"
     Then I should not see "This image could have contrast problems due not compliance with the WCAG 2.0 minimum ratio value 4.5:1."
+    And I click on "#id_snap_cover_image_save_button" "css_element"
+    And I wait until ".btn.ok" "css_element" is visible
+    And I click on ".btn.ok" "css_element"
+    And I should see cover image in page header
 
   @javascript
   Scenario: A warning will be presented if the cover image in a category constrast is not compliant with WG3
@@ -303,8 +300,10 @@ Feature: When the moodle theme is set to Snap, cover image can be set for site a
     Given the following "courses" exist:
       | fullname | shortname | category | format |
       | Course 1 | C1        | 0        | topics |
+    And the following config values are set as admin:
+      | enablemyhome | 1 |
     When I log in as "admin"
-    And I am on site homepage
+    And I visit "/?redirect=0"
     And I switch edit mode in Snap
     Then I should see "Change cover image"
     And "#page-mast #snap-coverimagecontrol" "css_element" should not exist
