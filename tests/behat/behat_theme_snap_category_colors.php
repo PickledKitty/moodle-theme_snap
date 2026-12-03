@@ -78,14 +78,15 @@ class behat_theme_snap_category_colors extends behat_base {
     }
 
     /**
-     * Checks background color of an element, forcing focus to catch hover/focus styles.
+     * Checks the background or outline (focus ring) colour of an element, forcing focus to catch focus styles.
      *
-     * @Given /^I focus and check element "(?P<element_string>(?:[^"]|\\")*)" with background color "(?P<color_string>(?:[^"]|\\")*)"$/
+     * @Given /^I focus and check element "(?P<element_string>(?:[^"]|\\")*)" with (?P<part_string>background|outline) color "(?P<color_string>(?:[^"]|\\")*)"$/
      * @param string $element CSS selector to be checked
+     * @param string $part background or outline
      * @param string $color hex color
      * @throws Exception
      */
-    public function i_focus_and_check_element_with_background_color($element, $color) {
+    public function i_focus_and_check_element_with_background_color($element, $part, $color) {
         $session = $this->getSession();
 
         // force Focus
@@ -97,8 +98,8 @@ class behat_theme_snap_category_colors extends behat_base {
             // Set focus on element
             el.focus(); 
             
-            // Return the background color.
-            return window.getComputedStyle(el, null).getPropertyValue("background-color");
+            // Return the background or outline color.
+            return window.getComputedStyle(el, null).getPropertyValue("{$part}-color");
         })()
     JS;
 
@@ -113,7 +114,7 @@ class behat_theme_snap_category_colors extends behat_base {
         $tocolor = self::rgb2array($elementcolor);
 
         if ($fromcolor !== $tocolor) {
-            throw new Exception("Background color " . $color . " was not found in element "
+            throw new Exception(ucfirst($part) . " color " . $color . " was not found in element "
                 . $element . ", instead " . $elementcolor . " was found.");
         }
     }

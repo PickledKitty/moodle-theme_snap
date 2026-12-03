@@ -520,11 +520,7 @@
             background-color: transparent;
         }
 
-        .yui3-calendar-day-selected,
-        .yui3-calendar-day:hover {
-            color: $white;
-            background-color: $brand-primary;
-        }
+        // The chosen or hovered day: white on the brand colour (_brandcolor.scss).
     }
 }
 

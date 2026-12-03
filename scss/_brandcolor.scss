@@ -297,6 +297,13 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
         .yui3-calendar-day:hover {
             color: #fff;
             background-color: $brand-primary;
+
+            // Also in dark mode (_yui.scss gives the days the body colour there), over the lighter brand colour
+            // the days' text gets in dark mode.
+            @include dark-mode {
+                color: #fff;
+                background-color: $brand-primary;
+            }
         }
     }
 
@@ -2352,6 +2359,85 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
             box-shadow: 0 0 0 5px #000;
         }
     }
+    // -------------------------
+    // Page header (_core.scss): the line under the title.
+    // -------------------------
+    #page-title {
+        border-bottom-color: $brand-primary;
+    }
+
+    // -------------------------
+    // Course index (_toc.scss): the Course Dashboard button. On phones it takes the colours of the bar it's in.
+    // -------------------------
+    @media (min-width: 481px) {
+        #theme_boost-drawers-courseindex.drawer-left .snap-course-dashboard {
+            border-color: $brand-primary;
+            color: $brand-primary;
+        }
+    }
+
+    // -------------------------
+    // Content helpers (_content.scss): accordion buttons filled with the brand colour, with white text, or near-black
+    // on a light brand colour, whichever reaches 4.5:1; and the line above a label heading.
+    // -------------------------
+    .accordion-btn {
+        background-color: $brand-primary;
+        color: if(contrast-ratio($brand-primary, #fff) >= 4.5, #fff, $gray-900);
+
+        &:focus-visible {
+            outline-color: $brand-primary;
+        }
+    }
+
+    h5.label-heading {
+        border-top-color: $brand-primary;
+    }
+
+    // -------------------------
+    // Category page (_courselistings.scss): the line under its buttons, and Expand all.
+    // -------------------------
+    &#page-course-index-category .snap-category-buttons {
+        border-bottom-color: $brand-primary;
+    }
+
+    .coursebox-expand-all-wrapper .coursebox-expand-all {
+        color: $brand-primary;
+    }
+
+    // -------------------------
+    // Focus rings outside a brand colour button (_core.scss, _course.scss): the assignment grader's layout buttons,
+    // and a page's read more and close buttons.
+    // -------------------------
+    &#page-mod-assign-grader {
+        .collapse-review-panel,
+        .collapse-none,
+        .collapse-grade-panel {
+            &:focus-visible {
+                outline-color: $brand-primary;
+            }
+        }
+    }
+
+    .modtype_page .btn.pagemod-readmore:focus-visible:not(:disabled) {
+        outline-color: $brand-primary;
+    }
+
+    // -------------------------
+    // Scroll boxes (_plugins.scss): the scroll bar's thumb, lighter in dark mode so it stands out from the track.
+    // -------------------------
+    @media (min-height: 800px) {
+        &.device-type-mobile .snap-scroll-box-thumb,
+        &.device-type-mobile#page-grade-report-grader-index .gradeparent::-webkit-scrollbar-thumb,
+        &.device-type-tablet#page-report-completion-index table#completion-progress::-webkit-scrollbar-thumb,
+        &.device-type-mobile#page-report-completion-index table#completion-progress::-webkit-scrollbar-thumb {
+            background-color: $brand-primary;
+
+            @include dark-mode {
+                background-color: dark-readable($brand-primary);
+            }
+        }
+    }
+
     // -------------------------
     // enrol_programs - Program Catalogue filters
     // -------------------------

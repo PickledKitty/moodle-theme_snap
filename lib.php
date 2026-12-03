@@ -69,7 +69,7 @@ function theme_snap_process_css($css, \core\output\theme_config $theme) {
  * @return string The updated CSS
  */
 function theme_snap_set_category_colors($css, $theme) {
-    global $DB;
+    global $CFG, $DB;
 
     $tag = '/**setting:categorycolors**/';
     $replacement = '';
@@ -99,12 +99,22 @@ function theme_snap_set_category_colors($css, $theme) {
 
         $themedirectory = realpath(core_component::get_component_directory('theme_snap'));
         $brandscss = file_get_contents($themedirectory . '/scss/_brandcolor.scss');
+        // What _brandcolor.scss uses from the theme's main build, which outputs no CSS of its own: Bootstrap's
+        // functions, variables and mixins, Boost's colour mode helpers (dark-mode), and Snap's defaults and mixins.
+        // Without them the compile fails and the category's colours are left out.
+        $bootstrap = ($CFG->root ?? dirname($CFG->dirroot)) . '/lib/bundles/bootstrap/scss/';
+        $imports = '';
+        foreach ([$bootstrap . 'functions', $bootstrap . 'variables', $bootstrap . 'variables-dark', $bootstrap . 'maps',
+                $bootstrap . 'mixins', $CFG->dirroot . '/theme/boost/scss/moodle/colour-mode',
+                $themedirectory . '/scss/pre', $themedirectory . '/scss/mixins'] as $file) {
+            $imports .= "@import \"$file\";\n";
+        }
         foreach ($categories as $category) {
             $compiler = new core_scss();
             // Rewrite wrapper class with current category id.
             $categoryselector = '.category-' . $category->id . ' {';
             $scss = str_replace('.theme-snap {', $categoryselector, $brandscss);
-            $compiler->append_raw_scss($scss);
+            $compiler->append_raw_scss($imports . $scss);
             $compiler->add_variables([
                 'brand-primary' => $colors[$category->id],
                 'nav-color' => $colors[$category->id],

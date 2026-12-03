@@ -137,5 +137,5 @@ Feature: When the moodle theme is set to Snap, sets a color per category.
     And I log in as "admin"
     And I wait until the page is ready
     And I am on the course main page for "C4"
-    And I hover ".activity-item .activity-completion button" "css_element"
-    Then I focus and check element ".activity-item .activity-completion button" with background color "#006100"
+    # Snap's buttons keep their own look with keyboard focus, and show a ring in the brand colour.
+    Then I focus and check element ".activity-item .activity-completion button" with outline color "#006100"

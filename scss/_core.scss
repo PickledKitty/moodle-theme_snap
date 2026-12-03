@@ -2097,7 +2097,7 @@ body.path-course #moodle-page #page-header {
 
 #page-title {
     padding: 0.75rem 4% 0.5rem;
-    border-bottom: 3px solid $brand-primary;
+    border-bottom: 3px solid; // In the brand colour (_brandcolor.scss).
 
     #page-mast {
         display: flex;
@@ -7681,7 +7681,7 @@ span[data-flexitour="container"]:has(> div[data-role="flexitour-step"]) {
     .collapse-none,
     .collapse-grade-panel {
         &:focus-visible {
-            outline: 3px solid $brand-primary;
+            outline: 3px solid; // In the brand colour (_brandcolor.scss).
             outline-offset: 2px;
             z-index: 3;
         }
