@@ -31,7 +31,7 @@ Feature: Accessible tooltips in the course creation/edit form
     Given the following config values are set as admin:
       | theme | snap |
     And I log in as "admin"
-    And I go to link "/course/edit.php?category=1"
+    And I visit "/course/edit.php?category=1"
 
   Scenario: Tooltip for "Course full name" is shown and hidden when clicking
     When I click on "img[alt='Help with Course full name']" "css_element"

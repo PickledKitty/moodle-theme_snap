@@ -53,7 +53,7 @@ Feature: Check visual elements in the category and course view
     When I upload "/theme/snap/tests/fixtures/testpng_small.png" file to "Course image" filemanager
     And I press "Save and display"
 
-    And I go to link "/course/"
+    And I visit "/course/"
     And I click on "Expand all" "link"
     And I wait "3" seconds
     And I should see "Test Course"

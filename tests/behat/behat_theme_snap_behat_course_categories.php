@@ -137,7 +137,8 @@ class behat_theme_snap_behat_course_categories extends behat_base {
 
         $newcategory->sortorder = 0;
         $newcategory->timemodified = time();
-        $DB->insert_records('course_categories', array($newcategory), true);
+        // With the id the test gives (customsequence): insert_records() leaves it out, and the database picks one.
+        $DB->insert_record_raw('course_categories', $newcategory, false, false, true);
             // Update path (only possible after we know the category id.
         $path = $parent->path . '/' . $newcategory->id;
         $DB->set_field('course_categories', 'path', $path, array('id' => $newcategory->id));

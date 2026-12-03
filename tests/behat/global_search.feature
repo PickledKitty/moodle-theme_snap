@@ -48,6 +48,6 @@ Feature: When the moodle theme is set to Snap, and global search is enabled, use
   @javascript
   Scenario: Logged in user sees search interface.
     Given I log in as "admin"
-    And I go to link "/admin/search.php"
+    And I visit "/admin/search.php"
     And ".nav-tabs" "css_element" should exist
     And ".simplesearchform" "css_element" should exist
