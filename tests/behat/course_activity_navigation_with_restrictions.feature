@@ -79,14 +79,11 @@ Feature: Activity navigation involving activities with access restrictions in Sn
     And I am on "Course 1" course homepage
     And I am on the "Assignment 1" "assign activity" page
     Then I should see "Forum 1" in the "#next-activity-link" "css_element"
-    # Activity that has access restriction should not show up in the dropdown.
-    And the "Jump to activity" select box should not contain "Book 1"
-    And I select "Quiz 1" from the "Jump to activity" singleselect
-    # Forum 1 should be shown in the previous link since Book 1 is not yet available.
+    # Snap has no Jump to menu (the course index does that job), and the previous and next links skip an activity
+    # with access restrictions: from Quiz 1, the previous activity is Forum 1, as Book 1 isn't available yet.
+    And I am on the "Quiz 1" "quiz activity" page
     And I should see "Forum 1" in the "#prev-activity-link" "css_element"
-    And the "Jump to activity" select box should not contain "Book 1"
     # Navigate to Forum 1.
-    And I click on "//div/a[contains(text(),'Forum 1')]" "xpath_element"
+    And I click on "#prev-activity-link" "css_element"
     # Since Forum 1 has now been viewed and deemed completed, Book 1 can now be accessed.
     And I should see "Book 1" in the "#next-activity-link" "css_element"
-    And the "Jump to activity" select box should contain "Book 1"

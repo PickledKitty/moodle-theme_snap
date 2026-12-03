@@ -94,11 +94,12 @@ Feature: When the moodle theme is set to Snap, conditional restrictions work as 
     And I should not see available from date of "yesterday" in section 1
     And I click on "li.modtype_assign a.snap-conditional-tag" "css_element"
     And I should see "Not available unless: The activity S2 Restricted is marked complete"
+    # Moodle 5.3 shows a section the student can't open yet on its restricted page, with its restrictions.
     And I go to section 2 of course "C1"
-    And I should see "Topic tomorrow 2 is not available"
+    And I should see available from date of "tomorrow" in section 2
     And "#section-2 li.snap-activity" "css_element" should not exist
     And I go to section 4 of course "C1"
-    And I should see "Section 4 is not available"
+    And I should see "Not available unless: The activity S3 Completion - view is marked complete"
     And I go to section 3 of course "C1"
     And I am on the "S3 Completion - view" "assign activity" page
     And I am on the course main page for "C1"
