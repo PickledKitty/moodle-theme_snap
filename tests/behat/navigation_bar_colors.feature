@@ -25,10 +25,13 @@ Feature: When the moodle theme is set to Snap, admins can change the color of th
   @javascript
   Scenario: Go to Snap Navigation bar settings page and set colors for My Courses and Login button.
     Given I log in as "admin"
-    # The My Courses button is there only with the My courses page, off on new Moodle 5.3 sites.
+    # The My Courses button is there only with the My courses page, and the Log in button is checked on the site
+    # home, logged out: new Moodle 5.3 sites have both pages off, and send visitors to the login page.
     And the following config values are set as admin:
       | linkadmincategories            | 0 |            |
       | enablemycourses                | 1 |            |
+      | enablemyhome                   | 1 |            |
+      | forcelogin                     | 0 |            |
     And I am on site homepage
     And I go to "Site administration > Appearance > Themes" in snap administration
     And I follow "Edit theme settings 'Snap'"

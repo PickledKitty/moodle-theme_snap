@@ -23,27 +23,30 @@
 Feature: When the moodle theme is set to Snap, and global search is enabled, users should see a global search interface.
 
   Background:
+    # The site home, logged out too: new Moodle 5.3 sites have it off, and send visitors to the login page.
     Given the following config values are set as admin:
       | enableglobalsearch | true |
+      | enablemyhome       | 1    |
+      | forcelogin         | 0    |
 
   @javascript
   Scenario: Non-logged in user sees search interface.
     Given I am on site homepage
     Then ".snap-login-button" "css_element" should exist
-    Then "div[id^='searchinput-navbar-']" "css_element" should exist
+    Then "div[id^='searchinput-navbar']" "css_element" should exist
     And the following config values are set as admin:
         | enableglobalsearch | |
     And I reload the page
-    Then "div[id^='searchinput-navbar-']" "css_element" should not exist
+    Then "div[id^='searchinput-navbar']" "css_element" should not exist
 
   @javascript
   Scenario: Logged in user sees search interface.
     Given I log in as "admin"
-    Then "div[id^='searchinput-navbar-']" "css_element" should exist
+    Then "div[id^='searchinput-navbar']" "css_element" should exist
     And the following config values are set as admin:
         | enableglobalsearch | |
     And I reload the page
-    Then "div[id^='searchinput-navbar-']" "css_element" should not exist
+    Then "div[id^='searchinput-navbar']" "css_element" should not exist
 
   @javascript
   Scenario: Logged in user sees search interface.

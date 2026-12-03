@@ -24,9 +24,12 @@ Feature: As an authenticated non-admin user, opening the snap my courses menu re
   page when not previously accepted.
 
   Background:
+    # The site home and the My courses page, off on new Moodle 5.3 sites, are used here.
     Given the following config values are set as admin:
       | defaulthomepage | 0                           |
       | sitepolicy      | http://somesitepolicy.local |
+      | enablemycourses | 1                           |
+      | enablemyhome    | 1                           |
     And the following "users" exist:
       | username | firstname | lastname | email |
       | student1 | Student | 1 | student1@example.com |

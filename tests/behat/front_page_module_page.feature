@@ -26,7 +26,11 @@ Feature: Open page (front page) module inline
   I need to view page modules inline at front page.
 
   Background:
-    Given the following "users" exist:
+    # The site home, logged out too: new Moodle 5.3 sites have it off, and send visitors to the login page.
+    Given the following config values are set as admin:
+      | enablemyhome | 1 |
+      | forcelogin   | 0 |
+    And the following "users" exist:
       | username | firstname | lastname | email                |
       | student1 | Student   | 1        | student1@example.com |
       | student2 | Student   | 2        | student2@example.com |
@@ -123,9 +127,6 @@ Feature: Open page (front page) module inline
     Given the following "activities" exist:
       | activity | course               | idnumber | intro                     | section |
       | label    | Acceptance test site | label1   | Notice for every student. | 1       |
-    # The test site's home page is the Dashboard, and with "Site home" off Moodle sends everyone there.
-    And the following config values are set as admin:
-      | enablemyhome | 1 |
     And I change window size to "large"
     And I log in as "student1"
     When I visit "/?redirect=0"

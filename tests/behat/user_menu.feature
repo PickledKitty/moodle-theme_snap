@@ -24,9 +24,12 @@
 Feature: When the moodle theme is set to Snap and can open the user menu from the header
 
   Background:
-    # The My courses page, off on new Moodle 5.3 sites, is used here.
+    # The My courses page and the site home, logged out too: new Moodle 5.3 sites have both pages off, and send
+    # visitors to the login page.
     Given the following config values are set as admin:
       | enablemycourses | 1 |
+      | enablemyhome    | 1 |
+      | forcelogin      | 0 |
     And the following "users" exist:
       | username | firstname | lastname | email                |
       | teacher1 | Teacher   | 1        | teacher1@example.com |
@@ -65,15 +68,25 @@ Feature: When the moodle theme is set to Snap and can open the user menu from th
     Then I should see "Calendar"
     Then I should see "Private files"
     Then I should see "Reports"
-    Then I should see "My Account"
     Then I should see "Dashboard"
+    Then I should see "Preferences"
+    Then I should see "Switch role to..."
+    Then I should see "Log out"
+
+  @javascript
+  Scenario: After login, admin user sees the links of the Open LMS plugins in the user menu.
+    Given the "local_myaccount" plugin is installed
+    And the "local_catalogue" plugin is installed
+    And the "enrol_programs" plugin is installed
+    And the "block_myprograms" plugin is installed
+    And the "local_reportbuilder" plugin is installed
+    And I log in as "admin"
+    And I click on ".usermenu .dropdown-toggle" "css_element"
+    Then I should see "My Account"
     Then I should see "Course catalogue"
     Then I should see "Program catalogue"
     Then I should see "My programs"
     Then I should see "My Reports"
-    Then I should see "Preferences"
-    Then I should see "Switch role to..."
-    Then I should see "Log out"
 
   @javascript
   Scenario: My Courses option works responsively
@@ -89,7 +102,8 @@ Feature: When the moodle theme is set to Snap and can open the user menu from th
 
   @javascript @hackaton_INT-21877
   Scenario: Course catalogue search and clear buttons are visible
-    Given I log in as "admin"
+    Given the "local_catalogue" plugin is installed
+    And I log in as "admin"
     And I click on ".usermenu .dropdown-toggle" "css_element"
     And I follow "Course catalogue"
     And I set the field "Course name" to "Course 1"

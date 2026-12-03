@@ -24,9 +24,10 @@ Feature: When the Moodle theme is set to Snap, the content bank link should show
   menu, course administration menu and category settings.
 
   Background:
-    # The My courses page, off on new Moodle 5.3 sites, is used here.
+    # The My courses page and the site home, off on new Moodle 5.3 sites, are used here.
     Given the following config values are set as admin:
       | enablemycourses | 1 |
+      | enablemyhome    | 1 |
     And the following "courses" exist:
       | fullname | shortname | category | format |
       | Course 1 | C1        | 0        | topics |
