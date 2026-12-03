@@ -26,7 +26,10 @@
 Feature: When the moodle theme is set to Snap, sets a color per category.
 
   Background:
-    Given the following "users" exist:
+    # The My courses page, off on new Moodle 5.3 sites, is used here.
+    Given the following config values are set as admin:
+      | enablemycourses | 1 |
+    And the following "users" exist:
       | username | firstname | lastname | email                |
       | teacher1 | Teacher   | 1        | teacher1@example.com |
       | student1 | Student   | 1        | student1@example.com |

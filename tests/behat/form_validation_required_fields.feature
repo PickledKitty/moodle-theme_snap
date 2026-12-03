@@ -24,7 +24,10 @@
 Feature: Required field validation when creating a new course
 
   Background:
-    Given I log in as "admin"
+    # The My courses page, off on new Moodle 5.3 sites, is used here.
+    Given the following config values are set as admin:
+      | enablemycourses | 1 |
+    And I log in as "admin"
     And I follow "My Courses"
 
   @javascript

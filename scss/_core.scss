@@ -2226,22 +2226,26 @@ body.path-course #moodle-page #page-header {
         }
     }
 
-    // A bar between My Courses and the course, as the course is where its own crumbs start.
-    .snap-crumb-mycourses + .breadcrumb-item::before {
+    // A bar between My Courses (or core's Courses, with the My courses page turned off) and the course, as the course
+    // is where its own crumbs start.
+    .snap-crumb-mycourses + .breadcrumb-item::before,
+    .snap-crumb-courses + .breadcrumb-item::before {
         content: "|";
         padding: 0 0.6em;
     }
 
-    // Phones and tablets: no My Courses or course crumbs, as the user menu and the title link go there, so the row
+    // Phones and tablets: no My Courses (or Courses) or course crumbs, as the user menu and the title link go there, so the row
     // shows where you are in the course. Gone, not just hidden, so keyboard focus can't land on them. With nothing
     // left (the course page) the row goes too, unless it has Exit activity.
     @include media-breakpoint-down(lg) {
         .breadcrumb li.snap-crumb-mycourses,
+        .breadcrumb li.snap-crumb-courses,
         .breadcrumb li.snap-crumb-course {
             display: none;
         }
 
         .breadcrumb li.snap-crumb-mycourses + .breadcrumb-item::before,
+        .breadcrumb li.snap-crumb-courses + .breadcrumb-item::before,
         .breadcrumb li.snap-crumb-course + .breadcrumb-item::before {
             content: none;
         }

@@ -24,7 +24,10 @@
 Feature: When the Moodle theme is set to Snap, message page should be accessible.
 
   Background:
-    Given the following "courses" exist:
+    # The My courses page, off on new Moodle 5.3 sites, is used here.
+    Given the following config values are set as admin:
+      | enablemycourses | 1 |
+    And the following "courses" exist:
       | fullname | shortname | category | format |
       | Course 1 | C1        | 0        | topics |
     And the following "users" exist:

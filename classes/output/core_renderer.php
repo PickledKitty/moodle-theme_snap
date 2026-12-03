@@ -2549,8 +2549,10 @@ HTML;
      *
      */
     public function my_courses_nav_link() {
+        global $CFG;
         $output = '';
-        if (!isloggedin() || isguestuser()) {
+        // Not when the My courses page is turned off (new Moodle 5.3 sites): it would send the user to their home page.
+        if (!isloggedin() || isguestuser() || empty($CFG->enablemycourses)) {
             return $output;
         }
         $classes = 'snap-my-courses-menu snap-my-courses-link';
@@ -2570,6 +2572,7 @@ HTML;
      *
      */
     public function user_menu_nav_dropdown() {
+        global $CFG;
         $output = '';
         if (!isloggedin() || isguestuser()) {
             if (local::current_url_path() != '/login/index.php') {
@@ -2583,14 +2586,16 @@ HTML;
             if ($preferencesposition) {
                 $additionallinks = [];
 
-                // My courses link.
-                $mycourses = new stdClass();
-                $mycourses->itemtype = 'link';
-                $mycourses->url = new moodle_url('/my/courses.php');
-                $mycourses->link = $mycourses->itemtype == 'link';
-                $mycourses->title = get_string('menu', 'theme_snap');
-                $mycourses->titleidentifier = 'menu,theme_snap';
-                $additionallinks[] = $mycourses;
+                // My courses link, when the My courses page is turned on.
+                if (!empty($CFG->enablemycourses)) {
+                    $mycourses = new stdClass();
+                    $mycourses->itemtype = 'link';
+                    $mycourses->url = new moodle_url('/my/courses.php');
+                    $mycourses->link = $mycourses->itemtype == 'link';
+                    $mycourses->title = get_string('menu', 'theme_snap');
+                    $mycourses->titleidentifier = 'menu,theme_snap';
+                    $additionallinks[] = $mycourses;
+                }
 
                 // My programs link.
                 if (is_callable('mr_on') && mr_on('myprograms', '_MR_BLOCKS')) {
@@ -2709,7 +2714,7 @@ HTML;
      */
     public function navbar(): string
     {
-        global $COURSE;
+        global $CFG, $COURSE;
 
         // Home and Dashboard are left out (the logo links home), as is the front page's own course ("Site pages").
         // My courses (or Courses) becomes My Courses, first, linked to the My courses page. The course is shown by
@@ -2727,7 +2732,8 @@ HTML;
             if ($item->type == \navigation_node::TYPE_COURSE && $item->key == SITEID) {
                 continue;
             }
-            if (in_array($item->key, ['mycourses', 'courses'], true)) {
+            // With the My courses page turned off (new Moodle 5.3 sites), core's Courses link stays as it is.
+            if (in_array($item->key, ['mycourses', 'courses'], true) && !empty($CFG->enablemycourses)) {
                 $hasmycourses = true;
                 continue;
             }
@@ -2741,7 +2747,7 @@ HTML;
         }
 
         $crumbs = [];
-        if ($hasmycourses || $hascourse) {
+        if (($hasmycourses || $hascourse) && !empty($CFG->enablemycourses)) {
             $crumbs[] = [
                 'url' => (new moodle_url('/my/courses.php'))->out(false),
                 'text' => get_string('menu', 'theme_snap'),
@@ -2756,7 +2762,8 @@ HTML;
                 'text' => $iscourse ? format_string($COURSE->shortname, true, ['context' => \context_course::instance($COURSE->id)])
                     : $item->get_content(),
                 'title' => $iscourse ? format_string(\theme_snap\services\course::tidy_fullname($COURSE->fullname), true, ['escape' => false]) : $item->get_title(),
-                'class' => $iscourse ? 'snap-crumb-course' : '',
+                // Core's Courses, there with the My courses page turned off, takes My Courses' place (_core.scss).
+                'class' => $iscourse ? 'snap-crumb-course' : ($item->key === 'courses' ? 'snap-crumb-courses' : ''),
                 'courseicon' => $iscourse,
                 'hidden' => !empty($item->hidden),
             ];
@@ -2784,7 +2791,7 @@ HTML;
         // Below 992px My Courses and the course are hidden (the user menu and the title link go there), so with nothing
         // else the row goes too (_core.scss).
         $onlycourse = !$exit && !array_filter($crumbs,
-            fn($crumb) => !in_array($crumb['class'] ?? '', ['snap-crumb-mycourses', 'snap-crumb-course'], true));
+            fn($crumb) => !in_array($crumb['class'] ?? '', ['snap-crumb-mycourses', 'snap-crumb-courses', 'snap-crumb-course'], true));
 
         return $this->render_from_template('core/navbar',
             ['crumbs' => $crumbs, 'exiturl' => $exit, 'onlycourse' => $onlycourse]);

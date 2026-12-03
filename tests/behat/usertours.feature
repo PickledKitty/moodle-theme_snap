@@ -26,8 +26,10 @@ Feature: The reset user tour link is visible in the Snap footer
   I need the "Reset user tour on this page" link to be visible in Snap's footer
 
   Background:
+    # The My courses page, off on new Moodle 5.3 sites, is used here.
     Given the following config values are set as admin:
       | theme | snap |
+      | enablemycourses | 1 |
     And the following "courses" exist:
       | fullname | shortname | category | format |
       | Course 1 | C1        | 0        | topics |

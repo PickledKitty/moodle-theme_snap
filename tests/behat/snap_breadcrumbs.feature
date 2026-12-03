@@ -23,7 +23,10 @@
 @theme @theme_snap @theme_snap_breadcrumbs
 Feature: Check that the breadcrumbs are being shown correctly.
   Background:
-    Given the following "users" exist:
+    # The My courses page, off on new Moodle 5.3 sites, is used here.
+    Given the following config values are set as admin:
+      | enablemycourses | 1 |
+    And the following "users" exist:
       | username | firstname | lastname | email                 |
       | teacher1 | Teacher   | 1        | teacher1@example.com  |
       | student1 | Student   | 1        | student1@example.com  |
@@ -66,3 +69,21 @@ Feature: Check that the breadcrumbs are being shown correctly.
     And I visit "/badges/mybadges.php"
     And I should see "Preferences" in the ".breadcrumb" "css_element"
     And I should not see "Home" in the ".breadcrumb" "css_element"
+
+  @javascript @accessibility
+  Scenario: With the My courses page turned off, nothing links to it, and the breadcrumbs start at Courses
+    Given the following config values are set as admin:
+      | enablemycourses | 0 |
+    And I log in as "student1"
+    When I am on the course main page for "C1"
+    Then "#snap-my-courses-trigger" "css_element" should not exist
+    And "Courses" "link" should exist in the ".breadcrumb li.snap-crumb-courses:first-child" "css_element"
+    And "C1" "link" should exist in the ".breadcrumb li.snap-crumb-course" "css_element"
+    And ".breadcrumb li.snap-crumb-mycourses" "css_element" should not exist
+    And the page should meet accessibility standards
+    And I open the user menu
+    And "My Courses" "link" should not exist in the "#user-action-menu" "css_element"
+    And I change window size to "mobile"
+    And I reload the page
+    And ".breadcrumb li.snap-crumb-courses" "css_element" should not be visible
+    And the page should meet accessibility standards

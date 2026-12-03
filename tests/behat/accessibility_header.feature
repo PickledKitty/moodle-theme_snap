@@ -26,7 +26,10 @@ Feature: The page header is a band, then the title, then the breadcrumbs
   I need each page to show its title in full, with the breadcrumbs under it, below a slim image band
 
   Background:
-    Given the following "users" exist:
+    # The My courses page, off on new Moodle 5.3 sites, is used here.
+    Given the following config values are set as admin:
+      | enablemycourses | 1 |
+    And the following "users" exist:
       | username | firstname | lastname | email                |
       | student1 | Student   | 1        | student1@example.com |
     And the following "courses" exist:
