@@ -422,7 +422,8 @@ body#page-course-index-category #moodle-page #page-header.snap-category-header.s
     overflow: hidden;
     color: #fff;
     background-color: #555;
-    background-position: center;
+    // The top of the image, as on the course page's header (_core.scss, theme_snap/crop_safe_zone).
+    background-position: center top;
     background-size: cover;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.15);
 

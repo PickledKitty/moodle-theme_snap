@@ -1,0 +1,75 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_snap/card_image_dialog
+
+    The body of Change card image's dialog (theme_snap/card_image): the image the course's cards show now, a file to
+    upload or the cover image to crop to the card's shape, and the crop box.
+
+    Context variables required for this template:
+    * imageurl - The card image, or empty when the cards show the cover image
+    * coverurl - The cover image as uploaded, or empty without one
+    * maxbytes - The largest file the site takes, in words
+
+    Example context (json):
+    {
+        "imageurl": "",
+        "coverurl": "https://moodlesite/pluginfile.php/12/theme_snap/coverimage/0/course-image.jpg",
+        "maxbytes": "200 MB"
+    }
+}}
+<div class="snap-card-image-dialog">
+    <p>{{#str}}cardimagedesc, theme_snap{{/str}}</p>
+    <ul class="small text-body-secondary">
+        <li>{{#str}}cardimageformats, theme_snap{{/str}}</li>
+        <li>{{#str}}coverimagesizereq, theme_snap, {{maxbytes}}{{/str}}</li>
+        <li>{{#str}}cardimageratio, theme_snap{{/str}}</li>
+    </ul>
+
+    <div class="snap-card-image-current mb-3">
+        {{#imageurl}}
+        <p class="mb-1 fw-bold">{{#str}}cardimagecurrent, theme_snap{{/str}}</p>
+        <img src="{{imageurl}}" alt="" class="snap-card-image-thumb">
+        {{/imageurl}}
+        {{^imageurl}}
+        <p class="mb-0">{{#str}}cardimageusescover, theme_snap{{/str}}</p>
+        {{/imageurl}}
+    </div>
+
+    <div class="mb-3">
+        <label for="snap-card-image-file" class="form-label fw-bold">{{#str}}cardimageupload, theme_snap{{/str}}</label>
+        <input type="file" id="snap-card-image-file" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp"
+               aria-describedby="snap-card-image-error">
+        <div id="snap-card-image-error" class="invalid-feedback"></div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        {{#coverurl}}
+        <button type="button" class="btn btn-secondary" data-action="cropcover">{{#str}}cardimagecropcover, theme_snap{{/str}}</button>
+        {{/coverurl}}
+        {{#imageurl}}
+        <button type="button" class="btn btn-outline-danger" data-action="usecover">{{#str}}cardimageremove, theme_snap{{/str}}</button>
+        {{/imageurl}}
+    </div>
+
+    <div class="snap-card-image-crop" hidden>
+        <p id="snap-card-image-crophelp">{{#str}}cardimagecrophelp, theme_snap{{/str}}</p>
+        <div class="snap-card-image-cropbox" tabindex="0" role="group" aria-label="{{#str}}cardimagecropbox, theme_snap{{/str}}"
+             aria-describedby="snap-card-image-crophelp">
+            <img alt="" class="snap-card-image-source">
+        </div>
+    </div>
+</div>

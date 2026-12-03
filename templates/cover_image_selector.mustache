@@ -19,18 +19,37 @@
 
     Context variables required for this template:
     * accepttypes - The type of file accepted to be uploaded as cover image
+    * cardimage - On a course page: its card image, for Change card image (theme_snap/card_image)
+      * courseid - The course
+      * imageurl - The card image, or empty when the cards show the cover image
+      * coverurl - The cover image as uploaded, or empty without one
+      * maxbytes - The largest file the site takes, in words
 
     Example context (json):
     {
-        "accepttypes": "image/jpeg"
+        "accepttypes": "image/jpeg",
+        "cardimage": {"courseid": 2, "imageurl": "", "coverurl": "", "maxbytes": "200 MB"}
     }
 }}
 
 <div id="snap-coverimagecontrol">
     {{! A button that opens the file picker (theme_snap/cover_image). }}
     <button type="button" id="snap-coverfiles" class="btn btn-sm btn-file btn-outline-primary state-visible"><span>{{#str}}changecoverimage, theme_snap{{/str}}</span></button>
+    {{#cardimage}}
+    {{! Its own image for the course's cards, which otherwise show the cover image. }}
+    <button type="button" id="snap-cardimage" class="btn btn-sm btn-file btn-outline-primary ms-2"
+            data-courseid="{{courseid}}" data-imageurl="{{imageurl}}" data-coverurl="{{coverurl}}"
+            data-maxbytes="{{maxbytes}}"><span>{{#str}}changecardimage, theme_snap{{/str}}</span></button>
+    {{/cardimage}}
     <div id="snap-changecoverimageconfirmation">
         <button class="btn btn-sm btn-success ok">{{#str}}save, admin{{/str}}</button>
         <button class="btn btn-sm btn-danger cancel">{{#str}}cancel, moodle{{/str}}</button>
     </div>
 </div>
+{{#cardimage}}
+{{#js}}
+require(['theme_snap/card_image'], function(CardImage) {
+    CardImage.init();
+});
+{{/js}}
+{{/cardimage}}

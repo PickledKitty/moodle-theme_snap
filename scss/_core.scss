@@ -1337,9 +1337,16 @@ a.yui3-button,
 // Snap theme elements and components.
 // -----------------------------------
 
+// Cover and card images keep their top, where their text usually is, and lose their bottom when the box is wider than
+// they are (theme_snap/crop_safe_zone): the course page's header, and Moodle's course cards (My courses, the Dashboard,
+// Recently accessed and Starred courses). The front page's tiles too (_courselistings.scss).
 #page-header,
 #page-login-index #page {
     @include bg-cover;
+}
+
+.course-card .card-img-top {
+    background-position: center top;
 }
 
 .snap-media-object {
@@ -6194,6 +6201,27 @@ body#page-course-index-category #page-header:not(.mast-image) #page-mast h1 {
     display: none;
 }
 
+// Change card image (theme_snap/card_image), beside Change cover image: the same button, with a card's icon. Hidden
+// while a new cover image waits for Save or Cancel.
+#snap-cardimage {
+    cursor: pointer;
+    span {
+        padding: 1em;
+    }
+    &:before {
+        content: '';
+        background: transparent url("[[pix:theme|card]]") no-repeat center / contain;
+        display: inline-block;
+        margin: -0.5em 0;
+        height: 1.5em;
+        width: 1.5em;
+    }
+    .cover-image-change &,
+    #snap-coverimagecontrol:has(#snap-changecoverimageconfirmation.state-visible) & {
+        display: none;
+    }
+}
+
 #page-course-view-topics #page-header.mast-image .alert-warning {
     margin-bottom: 2em;
 }
@@ -6225,7 +6253,8 @@ body#page-course-index-category #page-header:not(.mast-image) #page-mast h1 {
 
 // Just the camera on small screens: the words stay for screen readers, as the button's name.
 @include media-breakpoint-down(md) {
-    #snap-coverfiles.state-visible {
+    #snap-coverfiles.state-visible,
+    #snap-cardimage {
         span {
             @include visually-hidden;
         }
@@ -6933,7 +6962,6 @@ header#mr-nav {
     #page-header {
         padding-top: 30px;
         margin-top: 100px!important;
-        background-position: center center;
     }
     header#mr-nav div#snap-custom-menu-header {
         display: block;
@@ -6988,7 +7016,6 @@ header#mr-nav {
     #page-header {
         padding-top: 30px;
         margin-top: 60px!important;
-        background-position: center center;
     }
     // Phones and tablets: the custom menu stays in the header, as a row of icons when every item has one.
     // Their names are still there for screen readers. Its dropdowns take the width of the screen.

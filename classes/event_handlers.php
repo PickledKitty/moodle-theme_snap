@@ -69,7 +69,8 @@ class event_handlers {
     /**
      * The course update event.
      *
-     * process cover image.
+     * The course settings' Course image is the card image (local::course_card_follows_cover()): it doesn't change the
+     * cover image or its crop. Emptied there, the cards follow the cover image again.
      *
      * @param course_updated $event
      * @return void
@@ -77,8 +78,10 @@ class event_handlers {
     public static function course_updated(course_updated $event) {
         $context = \context_course::instance($event->objectid);
 
-        local::process_coverimage($context);
-        local::clean_course_card_bg_image_cache($event->contextid);
+        if (!local::get_course_firstimage($context->instanceid) && local::coverimage($context, true)) {
+            local::course_card_from_cover($context);
+        }
+        local::course_card_clean_up($context);
         $cache = \cache::make('theme_snap', 'course_users_assign_ungraded');
         $cache->delete($context->instanceid);
         $cache = \cache::make('theme_snap', 'course_users_quiz_ungraded');

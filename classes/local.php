@@ -1292,7 +1292,8 @@ class local {
                 $file->get_contextid(),
                 $file->get_component(),
                 $file->get_filearea(),
-                $file->get_timemodified(), // Used as a cache buster.
+                // Used as a cache buster; Moodle's Course image (a small card image used as it is) takes no item id.
+                $file->get_component() === 'theme_snap' ? $file->get_timemodified() : null,
                 $file->get_filepath(),
                 $file->get_filename()
             );
@@ -1340,6 +1341,56 @@ class local {
     }
 
     /**
+     * Whether a course's cards follow its cover image: Moodle's Course image (which every course card shows) is empty
+     * or a copy Snap made of the cover image (named ...rawcoverimage...), not a card image set on its own, with
+     * Change card image (cardimage...) or in the course settings.
+     *
+     * @param \context_course $context
+     * @return bool
+     */
+    public static function course_card_follows_cover(\context_course $context): bool {
+        $file = self::get_course_firstimage($context->instanceid);
+        return !$file || stripos($file->get_filename(), 'rawcoverimage') !== false;
+    }
+
+    /**
+     * Mark a course's Course image as a copy of its cover image (course_card_follows_cover()), as it always was before
+     * card images: for courses upgraded from then, and restored from backups made then.
+     *
+     * @param \context_course $context
+     * @return void
+     */
+    public static function course_image_is_cover(\context_course $context): void {
+        $file = self::get_course_firstimage($context->instanceid);
+        if ($file && stripos($file->get_filename(), 'rawcoverimage') === false) {
+            $ext = strtolower(pathinfo($file->get_filename(), PATHINFO_EXTENSION));
+            $file->rename('/', $file->get_timecreated() . 'rawcoverimage.' . $ext);
+            \cache::make('core', 'course_image')->delete($context->instanceid);
+        }
+    }
+
+    /**
+     * Make Moodle's Course image (the card image) a copy of the course's cover image, or empty without one.
+     *
+     * @param \context_course $context
+     * @param \stored_file|null $cover The cover image, if not the one stored
+     * @return void
+     */
+    public static function course_card_from_cover(\context_course $context, ?\stored_file $cover = null): void {
+        $fs = get_file_storage();
+        $fs->delete_area_files($context->id, 'course', 'overviewfiles');
+        $cover = $cover ?? (self::coverimage($context, true) ?: null);
+        if ($cover) {
+            $ext = strtolower(pathinfo($cover->get_filename(), PATHINFO_EXTENSION));
+            $fs->create_file_from_storedfile(['contextid' => $context->id, 'component' => 'course',
+                'filearea' => 'overviewfiles', 'itemid' => 0, 'filepath' => '/',
+                'filename' => time() . 'rawcoverimage.' . $ext], $cover);
+        }
+        \cache::make('core', 'course_image')->delete($context->instanceid);
+        self::course_card_clean_up($context);
+    }
+
+    /**
      * Deletes all previous course card images.
      * @param \context_course $context
      * @return void
@@ -1365,8 +1416,7 @@ class local {
             $coursecardmaxwidth = 1000;
             $coursecardwidth = 720;
             if ($finfo['mimetype'] != 'image/jpeg' || $finfo['width'] <= $coursecardmaxwidth) {
-                // We use the same cover image that loads up in the course home page.
-                $originalfile = self::coverimage($context);
+                // Small enough to use as it is.
                 return $originalfile;
             }
             $filename = $originalfile->get_filename();
@@ -1404,9 +1454,6 @@ class local {
      */
     public static function course_card_image_url($courseid) {
         $context = \context_course::instance($courseid);
-        if (self::coverimage($context) === false) {
-            return false;
-        }
         $fs = get_file_storage();
         $cardimages = $fs->get_area_files($context->id, 'theme_snap', 'coursecard', 0, "itemid, filepath, filename", false);
         if ($cardimages) {
@@ -1695,7 +1742,9 @@ class local {
             if ($contextlevel === CONTEXT_SYSTEM) {
                 $originalfile = self::site_coverimage_original($context);
             } else if ($contextlevel === CONTEXT_COURSE) {
-                $originalfile = self::get_course_firstimage($context->instanceid);
+                // Not from a card image set on its own (course_card_follows_cover()).
+                $originalfile = self::course_card_follows_cover($context)
+                    ? self::get_course_firstimage($context->instanceid) : false;
             } else if ($contextlevel === CONTEXT_COURSECAT) {
                 $originalfile = self::coverimage($context);
             }
@@ -1725,8 +1774,8 @@ class local {
         $newfile = $fs->create_file_from_storedfile($filespec, $originalfile);
         $finfo = $newfile->get_imageinfo();
         if ($contextlevel === CONTEXT_COURSE) {
+            // Snap's resized copy of the card image, made again from Moodle's Course image when next needed.
             self::course_card_clean_up($context);
-            self::set_course_card_image($context, $originalfile);
         }
         if (!empty($finfo) && $finfo['mimetype'] == 'image/jpeg' && $finfo['width'] > 1380) {
             return image::resize($newfile, false, 1280);

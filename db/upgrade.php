@@ -246,5 +246,20 @@ function xmldb_theme_snap_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026113000, 'theme', 'snap');
     }
 
+    if ($oldversion < 2026120200) {
+        // Course cards now have their own card image, Moodle's Course image. Until now that was always also the cover
+        // image, so each course's is marked as a copy of the cover, and its cards keep following the cover image.
+        $contextids = $DB->get_fieldset_sql("SELECT DISTINCT contextid FROM {files}
+            WHERE component = 'course' AND filearea = 'overviewfiles' AND filename <> '.'
+                  AND " . $DB->sql_like('filename', ':raw', false, false, true), ['raw' => '%rawcoverimage%']);
+        foreach ($contextids as $contextid) {
+            $context = context::instance_by_id($contextid, IGNORE_MISSING);
+            if ($context instanceof context_course) {
+                \theme_snap\local::course_image_is_cover($context);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026120200, 'theme', 'snap');
+    }
+
     return true;
 }

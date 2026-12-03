@@ -94,6 +94,14 @@ class restore_theme_snap_plugin extends restore_theme_plugin {
     }
 
     /**
+     * The course's cover image and its crop.
+     */
+    public function after_execute_course() {
+        $this->add_related_files('theme_snap', 'coverimage', null);
+        $this->add_related_files('theme_snap', 'croppedimage', null);
+    }
+
+    /**
      * Resolves pending entries and inserts theme_snap_toc_hidden and theme_snap_toc_sections records.
      *
      */
@@ -116,6 +124,13 @@ class restore_theme_snap_plugin extends restore_theme_plugin {
                 continue;
             }
             \theme_snap\toc_sections::save((int) $newsectionid, $entry['folded'], $entry['divider']);
+        }
+
+        // A backup without a cover image, such as one made before card images, when the Course image was always also
+        // the cover image: it still is, and the cards follow it.
+        $context = \context_course::instance($this->task->get_courseid());
+        if (!\theme_snap\local::coverimage($context, true)) {
+            \theme_snap\local::course_image_is_cover($context);
         }
     }
 }

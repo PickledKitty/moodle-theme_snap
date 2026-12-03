@@ -20,8 +20,8 @@
  */
 
 define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax_notification', './cropper',
-    'core/pending'],
-    function($, log, ajax, notification, ajaxNotify, Cropper, Pending) {
+    'core/pending', 'theme_snap/crop_safe_zone'],
+    function($, log, ajax, notification, ajaxNotify, Cropper, Pending, SafeZone) {
 
         // The header's cover image, or 'none'. Without one the header band has a gradient (_brandcolor.scss), which
         // isn't a cover image.
@@ -157,6 +157,18 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
         };
 
         /**
+         * The safe zone in the crop box: what the header shows at every screen size (theme_snap/crop_safe_zone).
+         */
+        var safeZone = function() {
+            if (cropperRatio) {
+                // Start at the top of the image, the part the header keeps (theme_snap/crop_safe_zone).
+                cropper.setCropBoxData({top: cropper.getCanvasData().top});
+                SafeZone.addSafeZone(document.getElementById('id_snap_cover_image_preview'), cropperRatio,
+                    $('#page-site-index').length ? SafeZone.SHAPES.site : SafeZone.SHAPES.cover);
+            }
+        };
+
+        /**
          * Apply listeners to aspect ratio options.
          */
         var aspectRatioOptions = function() {
@@ -168,6 +180,7 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
                 cropperRatio = 3;
             }
             cropper.setAspectRatio(cropperRatio);
+            safeZone();
         };
 
         /**
@@ -285,6 +298,7 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
                     dragMode: "none",
                     zoomable: false,
                     minCropBoxWidth: 300,
+                    ready: safeZone,
                 });
                 aspectRatioOptions();
                 $('.snap_cover_image_cropper_description').removeClass('d-none');
@@ -455,6 +469,7 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
                         dragMode: "none",
                         zoomable: false,
                         minCropBoxWidth: 300,
+                        ready: safeZone,
                     });
                 }
                 aspectRatioOptions();

@@ -194,11 +194,13 @@ class ws_cover_image extends external_api {
                 \cache::make('core', 'course_image')->delete($context->instanceid);
             } else {
                 $context = \context_course::instance($course->id);
-                // Remove any old course summary image files for this context.
+                // The cards (Moodle's Course image) lose it too while they follow it, not a card image of their own.
+                $follows = local::course_card_follows_cover($context);
                 $fs->delete_area_files($context->id, 'theme_snap', 'coverimage');
-                $fs->delete_area_files($context->id, 'course', 'overviewfiles');
                 $fs->delete_area_files($context->id, 'theme_snap', 'croppedimage');
-                \cache::make('core', 'course_image')->delete($context->instanceid);
+                if ($follows) {
+                    local::course_card_from_cover($context);
+                }
             }
         } else if (!empty($params['categoryid'])) {
             $context = get_category_or_system_context($params['categoryid']);

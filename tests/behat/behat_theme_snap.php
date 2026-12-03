@@ -2277,6 +2277,26 @@ JS;
     }
 
     /**
+     * Give a course a cover image from a fixture, as Change cover image does, with cards that follow it.
+     *
+     * @Given /^the course "(?P<shortname>[^"]*)" has the cover image "(?P<fixture>[^"]*)"$/
+     * @param string $shortname
+     * @param string $fixture A file in theme/snap/tests/fixtures
+     */
+    public function the_course_has_the_cover_image(string $shortname, string $fixture): void {
+        global $CFG, $DB;
+        $course = $DB->get_record('course', ['shortname' => $shortname], '*', MUST_EXIST);
+        $context = \context_course::instance($course->id);
+        $fs = get_file_storage();
+        $file = $fs->create_file_from_pathname(['contextid' => $context->id, 'component' => 'theme_snap',
+            'filearea' => 'poster', 'itemid' => 0, 'filepath' => '/', 'filename' => $fixture],
+            $CFG->dirroot . '/theme/snap/tests/fixtures/' . $fixture);
+        $cover = \theme_snap\local::process_coverimage($context, $file);
+        $fs->delete_area_files($context->id, 'theme_snap', 'poster');
+        \theme_snap\local::course_card_from_cover($context, $cover);
+    }
+
+    /**
      * Skip the rest of a scenario known not to work yet, saying why (shown as skipped, not failed).
      *
      * @Given /^I skip because "(?P<reason>[^"]*)"$/

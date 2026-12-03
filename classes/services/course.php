@@ -48,46 +48,6 @@ class course {
     }
 
     /**
-     * Return false if the summary files are is not suitable for course cover images.
-     * @param $context
-     * @return bool
-     */
-    protected function check_summary_files_for_image_suitability($context) {
-
-        $fs = get_file_storage();
-        $files = $fs->get_area_files($context->id, 'course', 'overviewfiles', 0);
-        $tmparr = [];
-        // Remove '.' file from files array.
-        foreach ($files as $file) {
-            if ($file->get_filename() !== '.') {
-                $tmparr[] = $file;
-            }
-        }
-        $files = $tmparr;
-
-        if (empty($files)) {
-            // If the course summary files area is empty then its fine to upload an image.
-            return true;
-        }
-
-        if (count($files) > 1) {
-            // We have more than one file in the course summary files area, which is bad.
-            return false;
-        }
-
-        // @codingStandardsIgnoreLine
-        /* @var \stored_file $file*/
-        $file = end($files);
-        $ext = strtolower(pathinfo($file->get_filename(), PATHINFO_EXTENSION));
-        if (!in_array($ext, local::supported_coverimage_types())) {
-            // Unsupported file type.
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
      * @param string $croppedimagedata
      */
     public function savecroppedimage($context, $croppedimagedata, $ext = null, $originalimageurl = null) {
@@ -172,24 +132,16 @@ class course {
         }
 
         if ($context->contextlevel === CONTEXT_COURSE) {
-            // Course cover images.
-            // Check suitability of course summary files area for use with cover images.
-            if (!$this->check_summary_files_for_image_suitability($context)) {
-                return ['success' => false, 'warning' => get_string('coursesummaryfilesunsuitable', 'theme_snap')];
+            // Course cover images: Snap's own (process_coverimage()). Moodle's Course image, the card image, becomes a
+            // copy of it while the cards follow the cover image (local::course_card_follows_cover()).
+            $follows = local::course_card_follows_cover($context);
+            $cover = local::process_coverimage($context, $filefromdraft);
+            $this->savecroppedimage($context, $croppedimagedata, $ext);
+            if ($follows) {
+                local::course_card_from_cover($context, $cover ?: null);
             }
-
-            $fileinfo = array(
-                'contextid' => $context->id,
-                'component' => 'course',
-                'filearea' => 'overviewfiles',
-                'itemid' => 0,
-                'filepath' => '/',
-                'filename' => $newfilename, );
-
-            // Remove any old course summary image files for this context.
-            $fs->delete_area_files($context->id, $fileinfo['component'], $fileinfo['filearea']);
-            // Purge course image cache in case image has been updated.
-            \cache::make('core', 'course_image')->delete($context->instanceid);
+            $coverimageurl = local::course_coverimage_url($context->instanceid);
+            return ['success' => (bool) $cover, 'imageurl' => "url($coverimageurl);"];
         } else if ($context->contextlevel === CONTEXT_SYSTEM || $context->contextlevel === CONTEXT_COURSECAT) {
             $fileinfo = array(
                 'contextid' => $context->id,
@@ -216,16 +168,11 @@ class course {
             $this->savecroppedimage($context, $croppedimagedata, $ext);
             $coverimageurl = local::site_coverimage_url();
             $coverimageurl = "url($coverimageurl);";
-        } else if ($context->contextlevel === CONTEXT_COURSE || $context->contextlevel === CONTEXT_COURSECAT) {
+        } else if ($context->contextlevel === CONTEXT_COURSECAT) {
             local::process_coverimage($context, $storedfile);
             $this->savecroppedimage($context, $croppedimagedata, $ext);
-            if ($context->contextlevel === CONTEXT_COURSE) {
-                $coverimageurl = local::course_coverimage_url($context->instanceid);
-                $coverimageurl = "url($coverimageurl);";
-            } else {
-                $coverimageurl = local::course_cat_coverimage_url($context->instanceid);
-                $coverimageurl = "url($coverimageurl);";
-            }
+            $coverimageurl = local::course_cat_coverimage_url($context->instanceid);
+            $coverimageurl = "url($coverimageurl);";
         }
         return ['success' => $success, 'imageurl'=> $coverimageurl];
     }

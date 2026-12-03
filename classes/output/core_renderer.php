@@ -932,6 +932,20 @@ class core_renderer extends \theme_boost\output\core_renderer {
     public function cover_image_selector() {
         if (has_capability('moodle/course:changesummary', $this->page->context)) {
             $vars = ['accepttypes' => local::supported_coverimage_typesstr()];
+            // On a course page, Change card image too: the card image, or none while the cards show the cover image.
+            if ($this->page->context->contextlevel == CONTEXT_COURSE && $this->page->course->id != SITEID) {
+                $card = local::course_card_follows_cover($this->page->context) ? false
+                    : local::get_course_firstimage($this->page->course->id);
+                $vars['cardimage'] = [
+                    'courseid' => $this->page->course->id,
+                    'imageurl' => $card ? \moodle_url::make_pluginfile_url($card->get_contextid(), 'course',
+                        'overviewfiles', null, '/', $card->get_filename())->out(false) : '',
+                    // The cover image as uploaded (not its header crop), to crop to the card's shape.
+                    'maxbytes' => display_size(get_max_upload_file_size(get_config('core', 'maxbytes')), 0),
+                    'coverurl' => ($cover = local::course_coverimage_url($this->page->course->id, true))
+                        ? $cover->out(false) : '',
+                ];
+            }
             return $this->render_from_template('theme_snap/cover_image_selector', $vars);
         }
         return null;

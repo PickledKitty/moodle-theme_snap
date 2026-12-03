@@ -87,6 +87,10 @@ class backup_theme_snap_plugin extends backup_theme_plugin {
             ['courseid' => backup::VAR_COURSEID]
         );
 
+        // The cover image and its crop, now kept apart from Moodle's Course image (the card image, which core backs up).
+        $snapdata->annotate_files('theme_snap', 'coverimage', null);
+        $snapdata->annotate_files('theme_snap', 'croppedimage', null);
+
         return $plugin;
     }
 }

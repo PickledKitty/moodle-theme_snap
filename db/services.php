@@ -69,6 +69,13 @@ $functions = [
         'loginrequired'   => true,
         'readonlysession' => true, // We don't modify the session.
     ],
+    'theme_snap_card_image'               => [
+        'classname'       => 'theme_snap\\webservice\\ws_card_image',
+        'description'     => 'Save or remove a course\'s card image',
+        'type'            => 'write',
+        'ajax'            => true,
+        'loginrequired'   => true,
+    ],
     'theme_snap_file_manager_options'     => [
         'classname'       => 'theme_snap\\webservice\\ws_file_manager_options',
         'methodname'      => 'service',
