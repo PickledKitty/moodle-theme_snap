@@ -259,9 +259,7 @@ Feature: When the moodle theme is set to Snap, a course tools section is availab
     And I navigate to "Grader report" in current page administration
     And I switch edit mode in Snap
     And I click on "A1" "core_grades > grade_actions" in the "Student 1" "table_row"
-    Given I change window size to "320x480"
     And I choose "Edit grade" in the open action menu
-    Given I change window size to "medium"
     And I click on "Overridden" "checkbox"
     And I set the field "Final grade" to "10"
     And I press "Save changes"
