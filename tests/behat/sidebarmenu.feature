@@ -32,7 +32,7 @@ Feature: Testing sidebarmenu in theme_snap
     And ".block_settings.state-visible" "css_element" should not exist
     And I click on the block drawer toggle
     And ".drawer.show" "css_element" should exist
-    And I click on "#nav-intellicart-popover-container" "css_element"
+    And I click on "#nav-notification-popover-container" "css_element"
     And ".drawer.show" "css_element" should not exist
     And I click on "#snap_feeds_side_menu_trigger" "css_element"
     And "#snap_feeds_side_menu.state-visible" "css_element" should exist
