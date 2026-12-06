@@ -253,21 +253,35 @@ export class FeedComponent implements OnInit {
       let end: number = nextStartIdx + pageSize;
       end = end > lastIdx ? lastIdx : end;
       const newFeedItems: FeedItem[] = this.feedItemCache.slice(start, end);
-      this.processNextPage(newFeedItems);
+      // More only while the list already fetched has items left.
+      this.processNextPage(newFeedItems, end < lastIdx);
     }
 
     return true;
   }
 
-  processNextPage(data: FeedItem[]) {
+  /**
+   * Adds a page of items, and works out whether View more has anything to show.
+   *
+   * @param data The page's items. Paged by the server (messages), it has one item more than a page when there are
+   *     more: that one only says so, and is left out.
+   * @param hasMore Paged here (virtual paging), whether the list already fetched has items left.
+   */
+  processNextPage(data: FeedItem[], hasMore?: boolean) {
     if (this.resetInProgress) {
       this.feedItems = [];
       this.resetInProgress = false;
     }
 
+    const pageSize = +this.pageSize; // Somehow this.pageSize is sometimes a string.
+    if (hasMore === undefined) {
+      hasMore = data.length > pageSize;
+      data = data.slice(0, pageSize);
+    }
+
     this.feedItems = this.feedItems.concat(data);
     this.feedItemTotal = this.feedItems.length;
-    if (data.length == this.pageSize) {
+    if (hasMore) {
       this.nextPage++;
     } else {
       this.nextPage = -1;

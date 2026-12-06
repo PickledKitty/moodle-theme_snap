@@ -2683,8 +2683,9 @@ SQL;
                 $res = self::recent_forum_activity_data();
                 break;
             case 'messages':
+                // One more than a page: when it's there, the feed shows View more, and shows only the page.
                 $limitfrom = $page * $pagesize;
-                $res = self::messages_data(false, $limitfrom, $pagesize, $maxid);
+                $res = self::messages_data(false, $limitfrom, $pagesize + 1, $maxid);
                 break;
             case 'deadlines':
                 $limit = !empty($CFG->snap_advanced_feeds_max_deadlines) ? $CFG->snap_advanced_feeds_max_deadlines : 500;

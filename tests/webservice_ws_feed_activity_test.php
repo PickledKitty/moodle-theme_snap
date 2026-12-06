@@ -49,9 +49,10 @@ class webservice_ws_feed_activity_test extends \advanced_testcase {
             $this->create_message([$userfrom, $userto], \core_message\api::MESSAGE_CONVERSATION_TYPE_INDIVIDUAL,
                 $message . $messagen, $messagen);
         }
+        // A page of 3, and a 4th to say there's more.
         $serviceresult = ws_feed::service('messages');
         $this->assertTrue(is_array($serviceresult));
-        $this->assertCount(3, $serviceresult);
+        $this->assertCount(4, $serviceresult);
         $this->assertEquals($serviceresult[0]['subTitle'], 'Message4');
         $itemid = $serviceresult[0]['itemId'];
 
@@ -67,8 +68,19 @@ class webservice_ws_feed_activity_test extends \advanced_testcase {
         $this->assertEmpty($serviceresult);
 
         $serviceresult = ws_feed::service('messages');
-        $this->assertCount(3, $serviceresult);
+        $this->assertCount(4, $serviceresult);
         $this->assertEquals($serviceresult[0]['subTitle'], 'Message5');
+
+        // Exactly a page of messages: no 4th, so the feed doesn't show View more.
+        $otherfrom = $this->getDataGenerator()->create_user();
+        $otherto = $this->getDataGenerator()->create_user();
+        $this->setUser($otherto);
+        for ($messagen = 1; $messagen <= 3; $messagen++) {
+            $this->create_message([$otherfrom, $otherto], \core_message\api::MESSAGE_CONVERSATION_TYPE_INDIVIDUAL,
+                $message . $messagen, $messagen);
+        }
+        $serviceresult = ws_feed::service('messages');
+        $this->assertCount(3, $serviceresult);
     }
 
     public function test_feed_deadline() {
