@@ -762,4 +762,22 @@ class recent_forum_activity_test extends \advanced_testcase {
         }
     }
 
+    /**
+     * The Forum posts feed works when Open Forums was removed but its settings were left behind.
+     */
+    public function test_forum_posts_feed_hsuforum_settings_left_behind(): void {
+        if ($this->plugin_present('hsuforum')) {
+            $this->markTestSkipped('Needs mod_hsuforum not to be installed.');
+        }
+        set_config('enabletimedposts', 1, 'hsuforum');
+
+        $record = new \stdClass();
+        $record->course = $this->course1->id;
+        $forum = $this->getDataGenerator()->create_module('forum', $record);
+        $this->create_discussion('forum', $this->course1->id, $this->teacher1->id, $forum->id);
+
+        $this->setUser($this->user1);
+        $feed = local::get_feed('forumposts');
+        $this->assertCount(1, $feed);
+    }
 }

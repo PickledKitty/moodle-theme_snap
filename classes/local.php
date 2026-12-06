@@ -2172,7 +2172,7 @@ class local {
      * @return array $groupsid
      */
     public static function get_groups_ids($activities) {
-        global $DB;
+        global $CFG, $DB;
         $discussions = [];
         $groupsid = [];
 
@@ -2190,7 +2190,8 @@ class local {
         // We save both types of forums in the array $groupsid.
         $groupsid['forum'] = $DB->get_records_sql($sqlforum, $params);
 
-        if (!get_config('hsuforum')) {
+        // The plugin's code, not its settings: settings can stay behind when the plugin is removed.
+        if (!file_exists($CFG->dirroot . '/mod/hsuforum')) {
             $groupsid['hsuforum'] = [];
         } else {
             // SQL for hsuforums.
