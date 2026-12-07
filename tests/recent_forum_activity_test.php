@@ -649,6 +649,8 @@ class recent_forum_activity_test extends \advanced_testcase {
     public function test_site_news_date() {
         global $SITE, $DB;
         $this->resetAfterTest();
+        // A visitor who isn't logged in: new 5.3 sites force login, which gives them no access at all.
+        set_config('forcelogin', 0);
 
         $forum = forum_get_course_forum($SITE->id, 'news');
         $user = $this->getDataGenerator()->create_user();
