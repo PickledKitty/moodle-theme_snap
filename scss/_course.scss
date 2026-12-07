@@ -2795,6 +2795,31 @@ body.snap-resource-card {
     }
 }
 
+// Backup, import and restore settings: activities indented under their section, their icon big enough to make
+// out (in its purpose colour, theme_snap/import_icons), and a setting alone in its row (import has no user data
+// column) across the row, so long names don't wrap at half the width.
+.path-backup .mform .grouped_settings {
+    &.section_level .grouped_settings.activity_level {
+        margin-left: 1.5rem;
+    }
+    &.activity_level label > img.icon {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-left: 0.5rem;
+        vertical-align: middle;
+    }
+    .include_setting:only-child {
+        width: 100%;
+    }
+    // On the grey striped rows these two purpose colours are under 3:1: a shade darker here (3.4:1).
+    &.activity_level label.activity-communication > img.icon {
+        @include snap-recolor-icon(shade-color($activity-icon-communication-bg, 10%), 1);
+    }
+    &.activity_level label.activity-administration > img.icon {
+        @include snap-recolor-icon(shade-color($activity-icon-administration-bg, 10%), 1);
+    }
+}
+
 // -----------------------------------------------------------
 // Icons in activities and upcoming events block.
 // -----------------------------------------------------------

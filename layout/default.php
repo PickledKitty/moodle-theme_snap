@@ -202,6 +202,10 @@ if ($PAGE->pagetype === 'mod-forum-report-summary-index') {
     // Escape in the Dates or Groups filter puts focus back on its button.
     $PAGE->requires->js_call_amd('theme_snap/forum_summary_filters', 'init');
 }
+if (in_array($PAGE->pagetype, ['backup-import', 'backup-backup', 'backup-restore'], true)) {
+    // Activities' icons in the settings list in their purpose colours, as in the Activities block.
+    $PAGE->requires->js_call_amd('theme_snap/import_icons', 'init', [\theme_snap\local::get_mod_purposes()]);
+}
 if ($PAGE->pagetype === 'mod-assign-view') {
     // Text beside the plus that shows the rest of the feedback comments.
     $PAGE->requires->js_call_amd('theme_snap/assign_feedback_more', 'init');

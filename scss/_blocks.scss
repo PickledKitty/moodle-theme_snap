@@ -556,9 +556,10 @@ $setmode-off-color: #767676;
 }
 // Activities block (block_activity_modules): colourise the monologo icons by plugin purpose.
 // The activity-{purpose} class is added in JS (theme_snap/blocks_drawer) since the core block
-// markup carries no purpose/modname class.
+// markup carries no purpose/modname class. Backup and import settings likewise (theme_snap/import_icons).
 .snap-media-object,
-.block_activity_modules a {
+.block_activity_modules a,
+.grouped_settings.activity_level label {
     &.activity-communication > img {
         @include snap-recolor-icon($activity-icon-communication-bg, 1);
     }
