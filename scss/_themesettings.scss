@@ -383,23 +383,35 @@
 
     #s_theme_snap_resourcedisplay_list,
     #s_theme_snap_resourcedisplay_card {
-        @include make-col(6);
+        @include make-col(12);
         text-align: center;
-        margin-right: 1em;
 
         + br {
             display: none;
         }
+        // The picture of each option: as wide as the option, up to its own 320px, so it fits on phones.
         &:before {
+            content: "";
             display: block;
+            width: 100%;
+            max-width: 320px;
+            margin-inline: auto;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        @include media-breakpoint-up(lg) {
+            @include make-col(6);
+            margin-right: 1em;
         }
     }
 
     #s_theme_snap_resourcedisplay_list:before {
-        content: url("[[pix:theme|list]]");
+        background-image: url("[[pix:theme|list]]");
+        aspect-ratio: 320 / 171;
     }
     #s_theme_snap_resourcedisplay_card:before {
-        content: url("[[pix:theme|cards]]");
+        background-image: url("[[pix:theme|cards]]");
+        aspect-ratio: 320 / 99;
     }
 
     // Course footer.
