@@ -1619,17 +1619,6 @@ body.snap-resource-card {
 
 
 
-    li.modtype_label {
-        .snap-asset-content {
-            .no-overflow {
-                background-color: transparent;
-                margin: unset;
-            }
-            .snap-assettype {
-                display: none;
-            }
-        }
-    }
 
     // Modify the resource activity icon and card width.
     li.modtype_resource {
@@ -2058,6 +2047,23 @@ body.snap-resource-card {
 
 .course-section .moodle-actionmenu .dropdown.show .icon.fa-ellipsis-vertical {
     transform: rotate(180deg);
+}
+
+// Labels (text and media areas): their content sits straight in the card. Moodle wraps it in two .no-overflow
+// boxes, and the description panel's padding and margin on both left a wide empty band above and below it. The
+// card keeps its usual padding all round (more at the bottom only for the editing tools, .snap-can-edit).
+.theme-snap .section li.activity.modtype_label {
+    .activity-altcontent .no-overflow {
+        padding: 0;
+        margin: 0;
+        // The last paragraph or alert's own bottom margin would make the space below bigger than above.
+        > :last-child {
+            margin-bottom: 0;
+        }
+    }
+    .activity-item {
+        padding-bottom: 1em;
+    }
 }
 
 // -----------------------------------------------------------
