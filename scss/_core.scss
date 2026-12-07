@@ -4738,6 +4738,13 @@ table#user-grades tr.avg td.cell {
 }
 
 // Whitelist - pages need to be full width.
+// Reports: every page with Moodle's report layout, and the reports drawn in the course layout.
+.pagelayout-report,
+#page-mod-feedback-show_entries,
+#page-mod-feedback-show_nonrespondents,
+#page-mod-lesson-report,
+#page-mod-choice-report,
+#page-mod-h5pactivity-report,
 #page-report-completion-index,
 #page-report-progress-index,
 .path-mod-assign,

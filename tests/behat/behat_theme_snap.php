@@ -1791,6 +1791,30 @@ class behat_theme_snap extends behat_base {
     }
 
     /**
+     * Checks that a CSS element is as wide as its container's content area (no width cap leaves a gap).
+     *
+     * @Then /^the element "(?P<element_string>(?:[^"]|\\")*)" should fill its container's width$/
+     * @param string $element CSS selector of the element to check
+     * @throws Exception
+     */
+    public function element_should_fill_its_container($element) {
+        $script = 'return (function() {
+            var el = document.querySelector("' . addslashes($element) . '");
+            if (!el) return null;
+            var parent = el.parentElement, style = getComputedStyle(parent);
+            var inner = parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            return [Math.round(el.getBoundingClientRect().width), Math.round(inner)];
+        })()';
+        $result = $this->getSession()->getDriver()->evaluateScript($script);
+        if ($result === null) {
+            throw new Exception("Element \"$element\" not found.");
+        }
+        if ($result[0] < $result[1] - 1) {
+            throw new Exception("Element \"$element\" is {$result[0]}px wide, in a container {$result[1]}px wide.");
+        }
+    }
+
+    /**
      * Checks if a css element have a full width.
      *
      * @Given /^CSS element "(?P<element_string>(?:[^"]|\\")*)" is full width$/

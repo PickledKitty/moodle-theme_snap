@@ -198,6 +198,10 @@ if (in_array($PAGE->pagetype, ['report-completion-index', 'report-progress-index
     $PAGE->requires->js_call_amd('theme_snap/scroll_box', 'init',
         ['table#completion-progress', 'thead > tr:nth-last-child(-n+2)', '', 'thead > tr:last-child > th:first-child']);
 }
+if ($PAGE->pagetype === 'mod-forum-report-summary-index') {
+    // Escape in the Dates or Groups filter puts focus back on its button.
+    $PAGE->requires->js_call_amd('theme_snap/forum_summary_filters', 'init');
+}
 if ($PAGE->pagetype === 'mod-assign-view') {
     // Text beside the plus that shows the rest of the feedback comments.
     $PAGE->requires->js_call_amd('theme_snap/assign_feedback_more', 'init');

@@ -236,6 +236,24 @@
 /**
  * Gradebook and reports.
  */
+// Forum summary report's Dates filter: the panel is too narrow for the form's label column, so From and To go
+// above their dates, which then fit on one line. Save is a real button (templates/forumreport_summary).
+.filter-dates-popover {
+    .fitem {
+        > .col-md-3,
+        > .col-md-9 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+        > .col-md-3 {
+            padding-bottom: 0.25rem;
+        }
+    }
+    .filter-save {
+        margin-top: 0.5rem;
+    }
+}
+
 // Gradebook settings forms: a line and some space between the collapsible sections.
 .path-grade form.mform fieldset.collapsible {
     margin-top: 1.5rem;
