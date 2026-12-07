@@ -253,6 +253,22 @@
         margin-top: 0.5rem;
     }
 }
+// Its Groups filter: group names at the page's text size, and Select all, Clear and Save as buttons in a row
+// that wraps in a narrow panel, Save at the end. Wide enough for the three in one row, but never wider than a phone.
+.filter-groups-popover {
+    max-width: min(22rem, calc(100vw - 1rem));
+    .popover-body {
+        font-size: 1rem;
+    }
+    .filter-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .filter-save {
+        margin-inline-start: auto;
+    }
+}
 
 // Gradebook settings forms: a line and some space between the collapsible sections.
 .path-grade form.mform fieldset.collapsible {
