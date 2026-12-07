@@ -1455,10 +1455,7 @@ class behat_theme_snap extends behat_base {
      */
     public function deadline_is_extended($assignname, $shortname, $extension, $username) {
         global $CFG, $DB;
-        require_once($CFG->dirroot.'/vendor/autoload.php');
-        require_once($CFG->libdir.'/phpunit/classes/base_testcase.php');
-        require_once($CFG->libdir.'/phpunit/classes/advanced_testcase.php');
-        require_once($CFG->dirroot.'/mod/assign/tests/base_test.php');
+        require_once($CFG->dirroot . '/mod/assign/locallib.php');
 
         $service = theme_snap\services\course::service();
         $course = $service->coursebyshortname($shortname, 'id');
@@ -1477,9 +1474,11 @@ class behat_theme_snap extends behat_base {
         list ($course, $cm) = get_course_and_cm_from_instance($assign->id, 'assign');
         $cm = cm_info::create($cm);
 
-        // Create assignment object and update extension date for user and assignment.
-        $assign = new testable_assign($cm->context, $cm, $course);
-        $assign->testable_save_user_extension($user->id, $extension);
+        // Save the extension in the user's flags for the assignment, as the grader's Grant extension does.
+        $assign = new assign($cm->context, $cm, $course);
+        $flags = $assign->get_user_flags($user->id, true);
+        $flags->extensionduedate = $extension;
+        $assign->update_user_flags($flags);
     }
 
     /**
@@ -1487,8 +1486,9 @@ class behat_theme_snap extends behat_base {
      * @return string
      */
     private function meta_assign_xpath($name) {
-        $xpath = "//p[contains(@class, 'instancename')][contains(text(), '$name')]/ancestor::".
-            "div[contains(@class, 'activityinstance')]"."//div[contains(@class, 'snap-completion-meta')]";
+        $xpath = "//li[contains(concat(' ', normalize-space(@class), ' '), ' activity ')]" .
+            "[.//span[contains(@class, 'instancename')][contains(normalize-space(.), '$name')]]" .
+            "//div[contains(@class, 'snap-completion-meta')]";
         return $xpath;
     }
 
@@ -1527,7 +1527,8 @@ class behat_theme_snap extends behat_base {
      */
     public function meta_assign_overdue($name) {
         $xpath = $this->meta_assign_xpath($name);
-        $xpath .= "/a[contains(@class, 'snap-due-date')][contains(@class, 'tag-danger')]";
+        $xpath .= "/a[contains(@class, 'snap-due-date')][contains(@class, 'snap-overdue')][starts-with(normalize-space(.), " .
+            behat_context_helper::escape(get_string('overduedate', 'theme_snap', '')) . ")]";
         $this->ensure_element_is_visible($xpath, 'xpath_element');
     }
 
@@ -1540,7 +1541,23 @@ class behat_theme_snap extends behat_base {
         $xpath .= "/a[contains(@class, 'snap-due-date')][contains(@class, 'tag-warning')]";
         $this->ensure_element_is_visible($xpath, 'xpath_element');
         $xpath = $this->meta_assign_xpath($name);
-        $xpath .= "/a[contains(@class, 'snap-due-date')][contains(@class, 'tag-danger')]";
+        $xpath .= "/a[contains(@class, 'snap-due-date')][contains(@class, 'snap-overdue')]";
+        $this->ensure_element_does_not_exist($xpath, 'xpath_element');
+    }
+
+    /**
+     * The due date has passed, but there's nothing to do: a grey "Was due" badge, not "Overdue".
+     *
+     * @Given /^assignment entitled "(?P<assign_string>(?:[^"]|\\")*)" shows as was due in metadata$/
+     * @param string $name
+     */
+    public function meta_assign_was_due($name) {
+        $xpath = $this->meta_assign_xpath($name);
+        $xpath .= "/a[contains(@class, 'snap-due-date')][contains(@class, 'snap-was-due')][starts-with(normalize-space(.), " .
+            behat_context_helper::escape(trim(get_string('wasdue', 'theme_snap', ''))) . ")]";
+        $this->ensure_element_is_visible($xpath, 'xpath_element');
+        $xpath = $this->meta_assign_xpath($name);
+        $xpath .= "/a[contains(@class, 'snap-due-date')][contains(@class, 'snap-overdue')]";
         $this->ensure_element_does_not_exist($xpath, 'xpath_element');
     }
 

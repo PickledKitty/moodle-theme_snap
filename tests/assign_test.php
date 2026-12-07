@@ -348,6 +348,38 @@ class assign_test extends \advanced_testcase {
         $this->assertTrue($meta->overdue);
     }
 
+    /**
+     * A student with an extension isn't overdue until the extension ends.
+     */
+    public function test_assign_overdue_extension(): void {
+        $this->resetAfterTest();
+
+        $this->setUser($this->teachers[0]);
+        $assign = $this->create_instance([
+            'duedate' => time() - (4 * DAYSECS),
+            'assignsubmission_onlinetext_enabled' => 1,
+            'name' => 'Extended Assignment Test',
+        ]);
+        $student = $this->students[0];
+
+        // Extension still to run.
+        $this->setAdminUser();
+        $assign->save_user_extension($student->id, time() + (2 * DAYSECS));
+        $this->setUser($student);
+        $assigncm = get_fast_modinfo($this->course)->instances['assign'][$assign->get_instance()->id];
+        // Snap's dates for an assignment use the student's extension as the due date.
+        $meta = activity::assign_meta($assigncm);
+        $this->assertGreaterThan(time(), $meta->timeclose);
+        $this->assertFalse($meta->overdue);
+
+        // Extension over too.
+        $this->setAdminUser();
+        $assign->save_user_extension($student->id, time() - DAYSECS);
+        $this->setUser($student);
+        $assigncm = get_fast_modinfo($this->course)->instances['assign'][$assign->get_instance()->id];
+        $this->assertTrue(activity::assign_meta($assigncm)->overdue);
+    }
+
     private function create_one_ungraded_submission() {
         $this->setUser($this->editingteachers[0]);
         $assign = $this->create_instance([

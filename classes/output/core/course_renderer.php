@@ -608,10 +608,20 @@ class course_renderer extends \core_course_renderer {
             } else if (!empty($meta->timeclose)) {
                 $field = 'timeclose';
             }
-            $labeltext = get_string('due', 'theme_snap', userdate($meta->$field, $dateformat));
-            $pastdue = $meta->$field < time();
+            $duedate = userdate($meta->$field, $dateformat);
+            if ($meta->$field >= time()) {
+                $labeltext = get_string('due', 'theme_snap', $duedate);
+                $dateclass = 'tag-warning';
+            } else if (!$meta->isteacher && $meta->overdue) {
+                // In words as well as red: the student still has to hand it in.
+                $labeltext = get_string('overduedate', 'theme_snap', $duedate);
+                $dateclass = 'tag-danger snap-overdue';
+            } else {
+                // Handed in, nothing to hand in, or a teacher: past, but nothing to do.
+                $labeltext = get_string('wasdue', 'theme_snap', $duedate);
+                $dateclass = 'tag-default snap-was-due';
+            }
             $url = new moodle_url("/mod/{$mod->modname}/view.php", ['id' => $mod->id]);
-            $dateclass = $pastdue ? 'tag-danger' : 'tag-warning';
             $content .= \core\output\html_writer::link($url, $labeltext,
                     [
                         'class' => 'snap-due-date tag '.$dateclass,
