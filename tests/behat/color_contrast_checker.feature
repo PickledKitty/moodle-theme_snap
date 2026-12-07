@@ -31,7 +31,7 @@ Feature: When the moodle theme is set to Snap, a color contrast checker can be v
     And the following config values are set as admin:
       | linkadmincategories | 0 |
 
-  @javascript
+  @javascript @accessibility
   Scenario: Go to Snap settings page, put a color in theme color and see contrast message.
     Given I log in as "admin"
     And I am on site homepage
@@ -41,7 +41,9 @@ Feature: When the moodle theme is set to Snap, a color contrast checker can be v
       |  Site color |      #FFAAAA                   |
     And I click on "Save changes" "button"
     And I wait until the page is ready
-    And I should see "This color combination doesn't comply"
+    And I should see "The site color has a contrast ratio of 1.81:1 against white" in the "#themesnapbranding" "css_element"
+    And I should see "Choose a darker color" in the "#themesnapbranding" "css_element"
+    And the "#themesnapbranding" "css_element" should meet accessibility standards
 
   @javascript
   Scenario: Go to Snap settings page, put a valid JSON text in it and see contrast message.

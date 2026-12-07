@@ -496,6 +496,9 @@ $string['quizfeedback'] = 'Feedback';
 $string['validratio'] = 'This combination of colors does comply with the WCAG 2.0 minimum ratio value 4.5:1';
 $string['invalidratio'] = 'This color combination doesn\'t comply with the
 <a href="https://www.w3.org/TR/WCAG20-TECHS/G18.html" target="_blank">WCAG 2.0 minimum ratio value 4.5:1</a>. Value: "{$a}"';
+$string['themecolorinvalidratio'] = 'The site color has a contrast ratio of {$a}:1 against white, below the 4.5:1 that
+<a href="https://www.w3.org/TR/WCAG21/#contrast-minimum">WCAG 2.1 AA</a> asks for. Links, headings and focus outlines in
+this color will be hard to read, and so will white text on it. Choose a darker color.';
 $string['imageinvalidratio'] = 'This image could have contrast problems due not compliance with the WCAG 2.0 minimum ratio value 4.5:1. Average pixel value: "{$a}"';
 $string['catinvalidratio'] = 'The following color categories don\'t comply with the
 <a href="https://www.w3.org/TR/WCAG20-TECHS/G18.html" target="_blank">WCAG 2.0 minimum ratio value 4.5:1</a> :

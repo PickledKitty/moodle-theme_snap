@@ -78,6 +78,9 @@ class admin_setting_configcolorwithcontrast extends \admin_setting_configcolourp
                         'name' => $additionalinfo,
                         'value' => number_format((float)$contrast, 2),
                     ]);
+            } else if ($this->identifier === self::BASICS) {
+                // The site colour is used for text, links and focus outlines on white, and behind white text.
+                $message = get_string('themecolorinvalidratio', 'theme_snap', number_format((float)$contrast, 2));
             } else {
                 $message = get_string('invalidratio', 'theme_snap', number_format((float)$contrast, 2));
             }
