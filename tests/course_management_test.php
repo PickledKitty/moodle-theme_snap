@@ -35,6 +35,8 @@ class course_management_test extends \advanced_testcase {
         global $PAGE, $CFG;
 
         $this->resetAfterTest(true);
+        // Course management is for admins; nobody logged in can't see categories when login is forced (5.3 default).
+        $this->setAdminUser();
 
         $generator = $this->getDataGenerator();
         $catrecord = $generator->create_category();

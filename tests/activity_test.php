@@ -1780,7 +1780,8 @@ class activity_test extends snap_base_test {
                 'completion' => 2, 'completionview' => 1, ]);
 
         $deadlines = local::get_feed('deadlines');
-        $this->assertStringContainsString('boost/lti/1/icon', $deadlines[0]['iconUrl']);
+        // Activities use their monologo icon (LTI has no other one since Moodle 4.0).
+        $this->assertStringContainsString('boost/lti/1/monologo', $deadlines[0]['iconUrl']);
         $this->assertStringContainsString('upload.wikimedia.org', $deadlines[1]['iconUrl']);
     }
 
