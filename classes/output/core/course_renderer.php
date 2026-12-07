@@ -972,7 +972,7 @@ class course_renderer extends \core_course_renderer {
 
             // Course contacts.
             $courseteachers .= '<h2 class="h5">'.get_string('coursecontacts', 'theme_snap').'</h2>';
-            $courseteachers .= '<ul>';
+            $courseteachers .= '<ul class="snap-course-contacts list-unstyled">';
             foreach ($teachers as $teacher) {
                 if (!isset($teacherusers[$teacher['user']->id])) {
                     continue;
@@ -1120,29 +1120,33 @@ class course_renderer extends \core_course_renderer {
      * @return string
      */
     public function print_teacher_profile($user) {
-        global $CFG, $USER;
+        global $USER;
 
+        // The picture is decorative: the name follows it as a link.
         $userpicture = new \core\output\user_picture($user);
         $userpicture->link = false;
-        $userpicture->alttext = true;
-        if (empty($userpicture->user->imagealt)) {
-            $userpicture->user->imagealt = format_string(fullname($user));
-        }
+        $userpicture->alttext = false;
         $userpicture->size = 100;
         $picture = $this->render($userpicture);
 
-        $fullname = '<a href="' .$CFG->wwwroot. '/user/profile.php?id=' .$user->id. '"><h3 class="title" >'.format_string(fullname($user)).'</h3></a>';
+        $fullname = format_string(fullname($user));
+        $profileurl = new moodle_url('/user/profile.php', ['id' => $user->id]);
+        $content = \core\output\html_writer::tag('h3', \core\output\html_writer::link($profileurl, $fullname),
+            ['class' => 'title']);
+        if ($USER->id != $user->id) {
+            // "Message", and the teacher's name for screen readers, so each contact's link says whose it is.
+            $messageicon = \core\output\html_writer::empty_tag('img', ['class' => 'svg-icon', 'alt' => '',
+                'src' => $this->output->image_url('messages', 'theme')]);
+            $messagetext = get_string('message', 'message') .
+                \core\output\html_writer::span(' ' . $fullname, 'visually-hidden') . $messageicon;
+            $messageurl = new moodle_url('/message/index.php', ['id' => $user->id]);
+            $content .= \core\output\html_writer::div(
+                \core\output\html_writer::link($messageurl, $messagetext, ['class' => 'snap-contact-message']), 'small');
+        }
         $data = (object) [
             'image' => $picture,
-            'content' => $fullname,
+            'content' => $content,
         ];
-        if ($USER->id != $user->id) {
-            $messageicon = '<img class="svg-icon" alt="" role="presentation" src="'
-                .$this->output->image_url('messages', 'theme').' ">';
-            $message = '<br><small><a href="'.$CFG->wwwroot.
-                '/message/index.php?id='.$user->id.'">message'.$messageicon.'</a></small>';
-            $data->content .= $message;
-        }
 
         return $this->render_from_template('theme_snap/media_object', $data);
     }
@@ -1176,6 +1180,8 @@ class course_renderer extends \core_course_renderer {
                     [$COURSE, $viewfullnames, $timestart], false);
             if ($hascontent) {
                 $content = ob_get_contents();
+                // Activities print their heading as an H6: an H3 here, under the footer's H2 Recent activity.
+                $content = preg_replace(['~<h6(\s|>)~', '~</h6>~'], ['<h3 class="h6"$1', '</h3>'], $content);
                 if (!empty($content)) {
                     $recentactivity[$modname] = $content;
                 }
@@ -1185,6 +1191,7 @@ class course_renderer extends \core_course_renderer {
 
         $output = '';
         if (!empty($recentactivity)) {
+            $output .= '<ul class="snap-recent-activity list-unstyled">';
             foreach ($recentactivity as $modname => $moduleactivity) {
                 // Get mod icon, empty alt as title already there.
                 $img = \core\output\html_writer::tag('img', '', [
@@ -1200,6 +1207,7 @@ class course_renderer extends \core_course_renderer {
                 ];
                 $output .= $this->render_from_template('theme_snap/media_object', $data);
             }
+            $output .= '</ul>';
         }
         return $output;
     }

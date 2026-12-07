@@ -57,6 +57,7 @@
         display: flex;
         flex-direction: row;
         align-items: center;
+        margin-bottom: 1rem;
         .userpicture {
             width: 50px;
             margin-right: 15px;
@@ -68,66 +69,68 @@
             margin-right: 15px;
         }
     }
-    li {
-        list-style: none;
-        .title {
-            display: contents;
-        }
+    .title {
+        font-size: 1.1rem;
+        margin: 0 0 0.25rem;
+    }
+    // One box, so the focus ring goes round the link and not round its hidden name too.
+    .snap-contact-message {
+        display: inline-block;
     }
 }
 
+// Room for the links' focus rings: the media object's body otherwise cuts off what's outside it.
+#snap-course-footer-contacts .snap-media-body,
+#snap-course-footer-contacts .snap-media-body .small,
+#snap-course-footer-recent-activity .snap-media-body {
+    overflow: visible;
+}
+
 // -------------------------
-//  Recent updates.
+//  Recent updates: a card per activity type with its latest update.
 // -------------------------
 #snap-course-footer-recent-activity {
     padding-top: .5em;
 
-    h3 {
-        display: none;
-    }
+    .snap-recent-activity {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem 2%;
+        @include media-breakpoint-up(sm) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        @include media-breakpoint-up(lg) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
 
-    // Grid content for various breakpoints.
-    @include media-breakpoint-up(md) {
-        .snap-media-object {
-            width: 23%;
-            float: left;
+        > .snap-media-object {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+            padding-top: 0.5rem;
+            border-top: .3em solid $gray-light;
         }
-        // Clear every 4th.
-        & > .snap-media-object:nth-child(5n+1) {
-            clear: left;
-        }
-    }
-    @include media-breakpoint-down(md) {
-        .snap-media-object {
-            width: 48%;
-            float: left;
-        }
-        // Clear every second.
-        & > .snap-media-object:nth-child(3n+1) {
-            clear: left;
-        }
-    }
-
-    .snap-media-object {
-        margin-right: 2%;
-        border-top: .3em solid $gray-light;
-        // Mrooms forum output updates as media objects which we need to be 100%;
-        .snap-media-object {
-            width: 100%;
-            float: none;
-            border: none;
-
-            h3 {
-                display: block;
+        .snap-media-image img {
+            width: 24px;
+            height: 24px;
+            @include dark-mode {
+                // Light grey, as the activity icons elsewhere in dark mode.
+                filter: brightness(0) invert(0.87);
             }
         }
+        .snap-media-body {
+            min-width: 0;
+            flex: 1;
+        }
+        // Activities' own headings, "New forum posts:" and so on (made H3 by the course renderer).
+        h3 {
+            margin: 0 0 0.25rem;
+        }
     }
 
-    // Single line recent updates info (normally a link).
+    // The update's link, usually: wraps rather than being cut off, so it can be read whole and keeps its focus ring.
     .info {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        overflow-wrap: anywhere;
 
         &.bold {
             font-weight: inherit;
@@ -138,19 +141,15 @@
         font-size: small;
     }
 
-    // Attempt to only show the most recent update.
-    // This is complex.
-    // Snap also uses js to update the dom for recent updates.
-
-    // Hide things to start...
-    .snap-media-object .snap-media-object,
-    li,
-    .head,
-    .info {
-        display: none;
-    }
-    // Updates are shown in reverse order, and we want the most recent, i.e. the last.
-    .snap-media-object {
+    // Only the most recent update in each card: they're listed oldest first, so the last.
+    // Snap's JS also moves each update's link up beside its date (snap.js recentUpdatesFix).
+    .snap-media-body {
+        .snap-media-object,
+        li,
+        .head,
+        .info {
+            display: none;
+        }
         div.snap-media-object,
         li,
         div.head {
@@ -158,12 +157,16 @@
                 display: block;
             }
         }
-    }
-
-    // Block display some elements account for dom inconsistansies.
-    .head .info,
-    .snap-media-object.chat .head,
-    .snap-media-object.chat .userlist {
-        display: block;
+        // Some activities nest their updates differently.
+        .head .info,
+        .snap-media-object.chat .head,
+        .snap-media-object.chat .userlist {
+            display: block;
+        }
+        ul {
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
     }
 }

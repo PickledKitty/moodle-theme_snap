@@ -17,17 +17,20 @@
 
 {{!
     @template theme_snap/media_object
-Example context (json):
+
+    One item in a list in the course footer: a picture or icon beside some content. The caller prints the list
+    around it. The picture is decorative (the content names the person or activity).
+
+    Example context (json):
     {
         "image": "<img alt='' src=https://raw.githubusercontent.com/moodle/moodle/master/pix/t/check.png >",
-        "content": "<p>hello, is it tea your looking for?</p>"
+        "content": "<p>hello, is it tea your looking for?</p>",
+        "class": "forum"
     }
 }}
-<li>
-    <div role="group" aria-label="contact" class="snap-media-object {{class}}" {{{attributes}}}>
-        {{{image}}}
-        <div class="snap-media-body">
-        {{{content}}}
-        </div>
+<li class="snap-media-object {{class}}" {{{attributes}}}>
+    <span class="snap-media-image" aria-hidden="true">{{{image}}}</span>
+    <div class="snap-media-body">
+    {{{content}}}
     </div>
 </li>
