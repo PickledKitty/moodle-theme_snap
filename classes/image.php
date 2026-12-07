@@ -175,7 +175,7 @@ class image {
             $newimage = \imagecreate($newwidth, $newheight);
         }
 
-        \imagecopybicubic($newimage, $im, 0, 0, 0, 0, $newwidth, $newheight, $imageinfo->width, $imageinfo->height);
+        \imagecopyresampled($newimage, $im, 0, 0, 0, 0, $newwidth, $newheight, $imageinfo->width, $imageinfo->height);
 
         $fs = \get_file_storage();
         $newimageparams = array(
