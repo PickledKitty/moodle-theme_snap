@@ -497,6 +497,11 @@ class course_renderer extends \core_course_renderer {
                 $warningstr = $meta->reopened ? $meta->reopenedstr : $warningstr;
                 $message = $warningstr;
             }
+            // Some activities (forum, SCORM, workshop) have no "not submitted" text: no link, rather than one
+            // with no name that only adds an empty row to the card.
+            if (trim((string) $message) === '') {
+                return '';
+            }
             // A draft still has to be submitted, so mark it for highlighting.
             $attributes = ($meta->draft && !$meta->submitted && !$meta->reopened) ? ['class' => 'snap-submission-draft'] : [];
             return \core\output\html_writer::link($url, $message, $attributes);

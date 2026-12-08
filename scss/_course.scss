@@ -1418,12 +1418,15 @@ body.snap-resource-card li.snap-resource:not(.label) {
     border: none;
     // Boost's grey for descriptions is too faint on the card (4.44:1), including a book's, which sits a level further down.
     color: var(--#{$prefix}secondary-color);
+    // The description sits straight in the card under the activity name. It used to be a panel with a background
+    // of its own, and its padding and margins (twice over, as Moodle nests two .no-overflow boxes) left a wide
+    // empty band around the text once the background went.
     >.no-overflow,
     .summary-container {
         @include snap-resource-panel;
         border-radius: 0.5em;
-        padding: 1em;
-        margin: 1em 0;
+        padding: 0;
+        margin: 0.5rem 0 0;
         img {
             border-radius: 0.5em;
         }
@@ -1598,8 +1601,6 @@ body.snap-resource-card {
         .no-overflow {
             @include snap-resource-panel;
             border-radius: 0.5em;
-            padding: 1em;
-            margin: 1em 0;
             img {
                 border-radius: 0.5em;
             }
@@ -2049,21 +2050,35 @@ body.snap-resource-card {
     transform: rotate(180deg);
 }
 
-// Labels (text and media areas): their content sits straight in the card. Moodle wraps it in two .no-overflow
-// boxes, and the description panel's padding and margin on both left a wide empty band above and below it. The
-// card keeps its usual padding all round (more at the bottom only for the editing tools, .snap-can-edit).
-.theme-snap .section li.activity.modtype_label {
-    .activity-altcontent .no-overflow {
-        padding: 0;
-        margin: 0;
-        // The last paragraph or alert's own bottom margin would make the space below bigger than above.
+// Descriptions and labels (text and media areas): the last paragraph or alert's own bottom margin would make
+// the space below them bigger than above. A label has no name above it, so no gap at its top either.
+.theme-snap .section li.activity .activity-altcontent {
+    .no-overflow,
+    .summary-text {
         > :last-child {
             margin-bottom: 0;
         }
     }
-    .activity-item {
-        padding-bottom: 1em;
-    }
+}
+.theme-snap li.modtype_label .activity-item .activity-altcontent > .no-overflow {
+    margin-top: 0;
+}
+// A label has no title row, so the same space below as above it (activity cards have a little more below).
+.theme-snap .section li.activity.modtype_label .activity-item {
+    padding-bottom: 1em;
+}
+// A page's Read more button: a little space from the description above it.
+.theme-snap .section li.activity .activity-altcontent .readmore-container {
+    margin-top: 0.5rem;
+}
+// A book's description and chapters sit in a .row: not the page layout rows' 4% side margin.
+#snap-course-wrapper .activity-altcontent .summary-text.row {
+    margin-left: 0;
+    margin-right: 0;
+}
+// One gap above the dates and other badges, not a margin and a padding.
+.theme-snap .section li.activity .activity-afterlink {
+    margin-top: 0;
 }
 
 // -----------------------------------------------------------
@@ -2079,7 +2094,9 @@ body.snap-resource-card {
     &.snap-asset {
         .activity-item {
             margin: 1em 1%;
-            padding-bottom: 2em;
+            // A little more than the top's 1em, which looks bigger: the title row is as tall as its buttons, with the
+            // name in the middle of it. Editors get more for the editing tools (.snap-can-edit).
+            padding-bottom: 1.5em;
 
             // Phones: full width, as a side margin would push the card past the page's edge.
             @include media-breakpoint-down(md) {
@@ -2187,12 +2204,14 @@ body.snap-resource-card {
             .activityiconcontainer .activityicon {
                 @include snap-recolor-icon($color-book, 1);
             }
+            // The description lines up with the book's name, like other activities' descriptions, with the
+            // chapters beside it.
             .summary-text.row {
-                justify-content: space-around;
-                padding: 0 1em;
+                margin: 0;
+                padding: 0;
                 .content-row,
                 .chapters-row {
-                    padding: 1em;
+                    padding: 0.5rem 1em 0 0;
                 }
                 .content-row {
                     @include snap-resource-panel;
@@ -2961,7 +2980,8 @@ body.snap-resource-card {
     font-weight: normal;
     border-radius: 1em;
     margin-left: 1em;
-    margin-bottom: 1em;
+    // A little space between rows when they wrap, without a wide gap under the last row.
+    margin-block: 0.25em;
 }
 
 

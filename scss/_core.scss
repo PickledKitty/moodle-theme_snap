@@ -865,7 +865,7 @@ p.tree_item.hasicon i.nav-missing-icon:before {
 // Adjust Page resource activity display.
 li.modtype_page {
     div.summary-text p {
-        padding-top: 1em !important; // Override summary-text core inherit property.
+        padding-top: 0 !important; // Override summary-text core inherit property. The card gives the space.
     }
 
     // Adjust Page resource content when it is a table.
