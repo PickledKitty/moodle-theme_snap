@@ -2346,4 +2346,85 @@ JS;
     public function i_skip_because(string $reason): void {
         throw new \Moodle\BehatExtension\Exception\SkippedException($reason);
     }
+
+    /**
+     * Returns the course page boxes of the named activities and of the list they are in, for the row checks.
+     *
+     * @param string[] $names activity names
+     * @return array|null with 'items' (left, right, top, width per activity) and 'list' (left, right of its content), or
+     *     null if an activity is missing
+     */
+    protected function activity_row_boxes(array $names): ?array {
+        $json = json_encode(array_values($names));
+        $script = <<<JS
+            return (function(names) {
+                var items = [];
+                var list = null;
+                for (var i = 0; i < names.length; i++) {
+                    var found = null;
+                    document.querySelectorAll('li.activity[data-for="cmitem"]').forEach(function(li) {
+                        var name = li.querySelector('.instancename');
+                        if (name && name.firstChild && name.firstChild.textContent.trim() === names[i]) {
+                            found = li;
+                        }
+                    });
+                    if (!found) {
+                        return null;
+                    }
+                    var r = found.getBoundingClientRect();
+                    items.push({left: r.left, right: r.right, top: r.top, width: r.width});
+                    var ul = found.parentElement;
+                    var ur = ul.getBoundingClientRect();
+                    var cs = getComputedStyle(ul);
+                    list = {left: ur.left + parseFloat(cs.paddingLeft), right: ur.right - parseFloat(cs.paddingRight)};
+                }
+                return {items: items, list: list};
+            })($json);
+        JS;
+        return $this->getSession()->getDriver()->evaluateScript($script);
+    }
+
+    /**
+     * Checks that the named activities sit side by side in one row of the course page, as wide as each other, filling
+     * the row between them.
+     *
+     * @Then /^the activities "(?P<names_string>(?:[^"]|\\")*)" should share a row equally$/
+     * @param string $names comma-separated activity names, left to right
+     * @throws Exception
+     */
+    public function activities_should_share_a_row_equally(string $names): void {
+        $boxes = $this->activity_row_boxes(array_map('trim', explode(',', $names)));
+        if ($boxes === null) {
+            throw new Exception("Not all of the activities \"$names\" were found on the page.");
+        }
+        $items = $boxes['items'];
+        $first = $items[0];
+        foreach ($items as $item) {
+            if (abs($item['top'] - $first['top']) > 2 || abs($item['width'] - $first['width']) > 2) {
+                throw new Exception("The activities \"$names\" are not side by side in one row at the same width.");
+            }
+        }
+        $last = end($items);
+        if (abs($first['left'] - $boxes['list']['left']) > 2 || abs($last['right'] - $boxes['list']['right']) > 2) {
+            throw new Exception("The activities \"$names\" do not fill their row.");
+        }
+    }
+
+    /**
+     * Checks that the named activity takes a whole row of the course page.
+     *
+     * @Then /^the activity "(?P<name_string>(?:[^"]|\\")*)" should fill its row$/
+     * @param string $name activity name
+     * @throws Exception
+     */
+    public function activity_should_fill_its_row(string $name): void {
+        $boxes = $this->activity_row_boxes([$name]);
+        if ($boxes === null) {
+            throw new Exception("The activity \"$name\" was not found on the page.");
+        }
+        $item = $boxes['items'][0];
+        if (abs($item['left'] - $boxes['list']['left']) > 2 || abs($item['right'] - $boxes['list']['right']) > 2) {
+            throw new Exception("The activity \"$name\" does not fill its row.");
+        }
+    }
 }

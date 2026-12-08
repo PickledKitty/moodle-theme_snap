@@ -1696,22 +1696,69 @@ body.snap-resource-list {
       width: 40%;
     }
 
+    // Files, folders, URLs and IMS packages next to each other share a row, up to two here and three from 861px:
+    // one alone fills the row, two take half each, three a third each. Everything else takes a row of its own.
+    // The list is a wrapping flex row, so this holds for sections loaded later and activities moved, with
+    // nothing to recount. Its spacing moves from the cards' margins to the list, as flex items' margins don't
+    // collapse: the same 1em between rows and 1% at the sides as before.
+    ul.section {
+      display: flex !important; // Moodle's d-block.
+      flex-wrap: wrap;
+      column-gap: 2%;
+      padding: 1em 1% 0 !important; // Moodle's p-0.
+      > * {
+        flex: 0 0 100%;
+        min-width: 0;
+      }
+      > li > .activity-item {
+        margin: 0 0 1em;
+      }
+      // A clearfix would be a flex item too, taking a gap beside the last tile.
+      &::before,
+      &::after {
+        content: none;
+      }
+    }
+
     @include snap-resource-card-selectors {
-      width: 50%;
-      padding: 1%;
-      float: left;
-      clear: none;
+      flex: 1 1 40%;
+      float: none;
+      padding: 0;
       background-repeat: no-repeat;
       background-position: 50% 70%;
       background-size: 33px auto;
+      // The tiles in a row are as tall as the tallest. A tile's own width decides its layout (snap-tile below).
+      display: flex;
+      flex-direction: column;
+      container: snap-tile / inline-size;
 
+      > .activity-item {
+        flex: 1 1 auto;
+        margin: 0 0 1em;
+      }
+    }
+
+    .snap-buttons {
+      > .allbuttons {
+        flex: 0 0 50%;
+        max-width: 50%;
+      }
+    }
+  }
+
+}
+
+// A narrow tile (two or three to a row) has the name and completion button stacked, and the description under
+// them. A wide one (alone in its row, or one of two on a big screen) is laid out like any other activity card.
+@container snap-tile (max-width: 499px) {
+  body.snap-resource-card.format-weeks,
+  body.snap-resource-card.format-topics {
+    @include snap-resource-card-selectors {
       .activity-item {
         padding: 0.5em 1em;
         .activityname {
           margin-left: unset;
         }
-        height: 14em;
-        margin: 1%;
         .activity-grid {
           grid-template-areas:  "icon   name          groupmode      completion    actions"
                                 "icon   visibility    groupmode      completion    actions"
@@ -1743,19 +1790,11 @@ body.snap-resource-list {
         top: 30px;
       }
     }
-    .snap-buttons {
-      > .allbuttons {
-        flex: 0 0 50%;
-        max-width: 50%;
-      }
-    }
   }
 
   body.snap-resource-card.editing.format-weeks,
   body.snap-resource-card.editing.format-topics {
     @include snap-resource-card-selectors {
-      height: 16em;
-
       .activity-badges .badge {
         width: 100%;
       }
@@ -1767,7 +1806,7 @@ body.snap-resource-list {
   body.snap-resource-card.format-weeks,
   body.snap-resource-card.format-topics {
     @include snap-resource-card-selectors {
-      width: 33.3%;
+      flex-basis: 30%;
     }
     .snap-buttons {
       > .allbuttons {
@@ -1790,7 +1829,7 @@ body.snap-resource-card {
 [dir="rtl"] body.snap-resource-card.format-topics {
     @include media-breakpoint-up(lg) {
         @include snap-resource-card-selectors {
-            width: 33.3%;
+            flex-basis: 30%;
         }
 
         .snap-buttons > .allbuttons {
@@ -1846,144 +1885,147 @@ body.snap-resource-card {
       }
     }
 
-    // Modify resource card structure to have ellipsis in the title and a gradient in the description.
-    @include snap-resource-card-selectors {
-      /* mixin for multiline */
-      @mixin multiLineEllipsis($lineHeight: 1.25em, $lineCount: 1, $bgColor: white) {
-        overflow: hidden;
-        position: relative;
-        line-height: $lineHeight;
-        padding-right: 1em;
-        &:before {
-          content: '...';
-          position: absolute;
-          right: 0;
-          bottom: 0;
-        }
-        &:after {
-          content: '';
-          position: absolute;
-          right: 0;
-          width: 1em;
-          height: 1em;
-          margin-top: 0.2em;
-          background: $bgColor;
-        }
-      }
-
-      .snap-header-card-icons {
-        min-width: fit-content;
-      }
-
-      .activity-item {
-        .activity-name-area {
+    // Modify resource card structure to have ellipsis in the title and a gradient in the description: only for a
+    // narrow tile. A wide one (alone in its row) looks like any other activity card.
+    @container snap-tile (max-width: 499px) {
+      @include snap-resource-card-selectors {
+        /* mixin for multiline */
+        @mixin multiLineEllipsis($lineHeight: 1.25em, $lineCount: 1, $bgColor: white) {
           overflow: hidden;
-        }
-
-        .snap-assettype {
-          text-overflow: ellipsis;
-          overflow: hidden;
-          width: 100%;
-        }
-
-        .activityiconcontainer {
-          margin-right: 0.5em;
-          max-width: 45px;
-          max-height: 45px;
-          min-width: 45px;
-
-          .activityicon {
-            width: 35px;
+          position: relative;
+          line-height: $lineHeight;
+          padding-right: 1em;
+          &:before {
+            content: '...';
+            position: absolute;
+            right: 0;
+            bottom: 0;
+          }
+          &:after {
+            content: '';
+            position: absolute;
+            right: 0;
+            width: 1em;
+            height: 1em;
+            margin-top: 0.2em;
+            background: $bgColor;
           }
         }
 
-        .activitytitle {
-          width: 100%;
+        .snap-header-card-icons {
+          min-width: fit-content;
         }
 
-        .activityname a, .activityname {
-          display: flex;
-          flex-direction: column;
-          align-items: baseline;
-          cursor: pointer;
-          min-width: 0;
+        .activity-item {
+          .activity-name-area {
+            overflow: hidden;
+          }
 
-          span.instancename {
-            max-height: 2.5em;
-            max-width: 100%;
-            display: block;
-            font-size: 0.8em;
-            white-space: nowrap;
+          .snap-assettype {
             text-overflow: ellipsis;
             overflow: hidden;
-            margin-right: unset;
+            width: 100%;
           }
 
-          .aalink {
-            width: 100%;
+          .activityiconcontainer {
+            margin-right: 0.5em;
+            max-width: 45px;
+            max-height: 45px;
+            min-width: 45px;
 
-            &.quickeditlink {
-              flex-basis: 100%;
+            .activityicon {
+              width: 35px;
+            }
+          }
+
+          .activitytitle {
+            width: 100%;
+          }
+
+          .activityname a, .activityname {
+            display: flex;
+            flex-direction: column;
+            align-items: baseline;
+            cursor: pointer;
+            min-width: 0;
+
+            span.instancename {
+              max-height: 2.5em;
+              max-width: 100%;
+              display: block;
+              font-size: 0.8em;
+              white-space: nowrap;
+              text-overflow: ellipsis;
+              overflow: hidden;
+              margin-right: unset;
+            }
+
+            .aalink {
+              width: 100%;
+
+              &.quickeditlink {
+                flex-basis: 100%;
+              }
             }
           }
         }
-      }
 
-      .activity-altcontent {
-        .no-overflow {
-          background-color: transparent;
-          padding: unset;
-          margin: unset;
-        }
-
-        a {
-          &:hover {
-            text-decoration: unset;
+        .activity-altcontent {
+          .no-overflow {
+            background-color: transparent;
+            padding: unset;
+            margin: unset;
           }
 
-          i.fa-chevron-down {
+          a {
+            &:hover {
+              text-decoration: unset;
+            }
+
+            i.fa-chevron-down {
+              display: block;
+            }
+          }
+
+          & > .readmoreicon {
             display: block;
           }
         }
 
-        & > .readmoreicon {
-          display: block;
-        }
-      }
+        .activity-altcontent > .no-overflow {
+          padding: 0.5em;
+          margin-top: 0.5em;
+          @include snap-resource-panel;
+          border-radius: 0.5em;
 
-      .activity-altcontent > .no-overflow {
-        padding: 0.5em;
-        margin-top: 0.5em;
-        @include snap-resource-panel;
-        border-radius: 0.5em;
+          .no-overflow {
+            -webkit-line-clamp: 3;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4em;
+            max-height: 4.2em;
+          }
 
-        .no-overflow {
-          -webkit-line-clamp: 3;
-          display: -webkit-box;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-          line-height: 1.4em;
-          height: 4.2em;
-        }
-
-        p.snap-resource-card-fadeout {
-          display: inline-block;
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          width: 100%;
-          text-align: center;
-          margin: 0;
-          color: transparent;
-          // The blank space that achieve the transparent gradient needs to be unselectable.
-          user-select: none; /* supported by Chrome and Opera */
-          -webkit-user-select: none; /* Safari */
-          -khtml-user-select: none; /* Konqueror HTML */
-          -moz-user-select: none; /* Firefox */
-          -ms-user-select: none; /* Internet Explorer/Edge */
-          // Transparent needs to be set the color to white with 0 alpha to achieve the gradient. This is because for Safari
-          // transparent is a black color with 0 alpha and this will cause a bug.
-          background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, white);
+          p.snap-resource-card-fadeout {
+            display: inline-block;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            margin: 0;
+            color: transparent;
+            // The blank space that achieve the transparent gradient needs to be unselectable.
+            user-select: none; /* supported by Chrome and Opera */
+            -webkit-user-select: none; /* Safari */
+            -khtml-user-select: none; /* Konqueror HTML */
+            -moz-user-select: none; /* Firefox */
+            -ms-user-select: none; /* Internet Explorer/Edge */
+            // Transparent needs to be set the color to white with 0 alpha to achieve the gradient. This is because for Safari
+            // transparent is a black color with 0 alpha and this will cause a bug.
+            background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, white);
+          }
         }
       }
     }
