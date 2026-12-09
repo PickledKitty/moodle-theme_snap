@@ -418,6 +418,7 @@ $string['privacy:metadata:theme_snap_course_favorites:timefavorited'] = 'The tim
 $string['privacy:metadata:theme_snap_course_favorites'] = 'Stores users\' course favorites for Snap';
 $string['problemsfound'] = 'Problems Found';
 $string['progress'] = 'Progress';
+$string['progressnotpassed'] = '{$a} not passed';
 $string['readmore'] = 'Read more&nbsp;»';
 $string['readmorebutton'] = 'Read more';
 $string['recentactivity'] = 'Recent Activity';

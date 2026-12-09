@@ -1005,6 +1005,8 @@ div[data-flexitour="step-background"] {
     }
   }
 
+  // The asterisk in a circle is with the activity's, after this block.
+
   &.snap-section-progress-complete .snap-section-progress-text {
     color: #357a32;
     @include dark-mode {
@@ -1012,6 +1014,34 @@ div[data-flexitour="step-background"] {
     }
   }
 }
+// Done without a pass grade, on an activity and on a finished section: a white asterisk in a red-pink circle, as in
+// earlier versions of Snap, which is gentler than a cross. On the current section's brand-coloured row it is a white
+// circle (_brandcolor.scss).
+#course-index .completioninfo.completion_fail i.icon,
+.drawer.drawer-left .snap-section-progress-wrapper .snap-section-progress-failed-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background-color: #c2185b;
+  color: #fff;
+
+  &::before {
+    font-size: 0.65em;
+  }
+
+  @include dark-mode {
+    background-color: #f48fb1;
+    color: #212529;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
 // Define the animation for new activities.
 @keyframes blink-new-activity {
   0% { background-color: transparent; }

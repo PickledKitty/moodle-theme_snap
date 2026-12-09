@@ -2838,6 +2838,7 @@ SQL;
             }
             return [
                 'completed' => 0,
+                'failed' => 0,
                 'total' => 0,
                 'hasprogress' => false,
                 'iscomplete' => false,
@@ -2849,6 +2850,7 @@ SQL;
             if (empty($modinfo->sections[$section->section])) {
                 return [
                     'completed' => 0,
+                    'failed' => 0,
                     'total' => 0,
                     'hasprogress' => false,
                     'iscomplete' => false,
@@ -2856,6 +2858,8 @@ SQL;
             }
 
             $completed = 0;
+            // Done but without a pass grade: not complete, and worth going back to.
+            $failed = 0;
             $total = 0;
 
             foreach ($modinfo->sections[$section->section] as $cmid) {
@@ -2866,6 +2870,8 @@ SQL;
                     if ($completiondata->completionstate == COMPLETION_COMPLETE ||
                         $completiondata->completionstate == COMPLETION_COMPLETE_PASS) {
                         $completed++;
+                    } else if ($completiondata->completionstate == COMPLETION_COMPLETE_FAIL) {
+                        $failed++;
                     }
                 }
             }
@@ -2875,6 +2881,7 @@ SQL;
 
             return [
                 'completed' => $completed,
+                'failed' => $failed,
                 'total' => $total,
                 'hasprogress' => $hasprogress,
                 'iscomplete' => $iscomplete,
@@ -2894,6 +2901,7 @@ SQL;
         if (!$section) {
             return [
                 'completed' => 0,
+                'failed' => 0,
                 'total' => 0,
                 'hasprogress' => false,
                 'iscomplete' => false,

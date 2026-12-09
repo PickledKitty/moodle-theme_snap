@@ -52,6 +52,7 @@ class ws_course_section_progress extends external_api {
         $sectionstructure = new external_single_structure([
             'sectionid' => new external_value(PARAM_INT, 'Section ID'),
             'completed' => new external_value(PARAM_INT, 'Number of completed activities'),
+            'failed' => new external_value(PARAM_INT, 'Number of activities done without a pass grade'),
             'total' => new external_value(PARAM_INT, 'Total number of activities with completion'),
             'hasprogress' => new external_value(PARAM_BOOL, 'Whether section has activities with completion'),
             'iscomplete' => new external_value(PARAM_BOOL, 'Whether section is completely finished'),

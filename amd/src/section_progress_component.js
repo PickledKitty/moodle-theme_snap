@@ -24,6 +24,7 @@ import {BaseComponent} from 'core/reactive';
 import {getCurrentCourseEditor} from 'core_courseformat/courseeditor';
 import {getSectionProgress} from './repository';
 import log from 'core/log';
+import {getString} from 'core/str';
 
 export default class extends BaseComponent {
 
@@ -40,6 +41,8 @@ export default class extends BaseComponent {
             PROGRESS_WRAPPER: '.snap-section-progress-wrapper',
             PROGRESS_COUNT: '.snap-section-progress-count',
             PROGRESS_ICON: '.snap-section-progress-icon',
+            FAILED_ICON: '.snap-section-progress-failed-icon',
+            FAILED_TEXT: '.snap-section-progress-failed-text',
         };
         // Default CSS classes.
         this.classes = {
@@ -208,5 +211,32 @@ export default class extends BaseComponent {
             iconElement.hidden = !sectionData.iscomplete;
         }
         wrapper.classList.toggle(this.classes.PROGRESS_COMPLETE, !!sectionData.iscomplete);
+
+        // Everything in the section done, but something without a pass grade: a mark where the tick would be, and
+        // ", 1 not passed" after the count for screen readers, as the count describes the section. Mouse users get
+        // the same words on the mark. Until then the activity's own mark is enough.
+        const failed = sectionData.failed || 0;
+        const failedIcon = wrapper.querySelector(this.selectors.FAILED_ICON);
+        const failedText = wrapper.querySelector(this.selectors.FAILED_TEXT);
+        if (!failed || sectionData.completed + failed < sectionData.total) {
+            if (failedIcon) {
+                failedIcon.hidden = true;
+                failedIcon.removeAttribute('title');
+            }
+            if (failedText) {
+                failedText.textContent = '';
+            }
+            return;
+        }
+        getString('progressnotpassed', 'theme_snap', failed).then((notpassed) => {
+            if (failedIcon) {
+                failedIcon.hidden = false;
+                failedIcon.title = notpassed;
+            }
+            if (failedText) {
+                failedText.textContent = `, ${notpassed}`;
+            }
+            return notpassed;
+        }).catch(log.error);
     }
 }

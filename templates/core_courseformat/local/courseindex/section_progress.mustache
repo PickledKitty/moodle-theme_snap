@@ -29,9 +29,13 @@
      data-sectionid="{{id}}"
      hidden>
     <i class="fa fa-circle-check snap-section-progress-icon" hidden aria-hidden="true"></i>
+    {{! The asterisk in a circle, as on the activity itself, in place of the tick when everything in the section is
+        done but something without a pass grade. }}
+    <i class="fa fa-asterisk snap-section-progress-failed-icon" hidden aria-hidden="true"></i>
     <span class="snap-section-progress-text">
         <span class="visually-hidden">{{#str}}progress, theme_snap{{/str}}:</span>
         <span class="snap-section-progress-count">-/-</span>
+        <span class="visually-hidden snap-section-progress-failed-text"></span>
     </span>
 </span>
 {{#js}}

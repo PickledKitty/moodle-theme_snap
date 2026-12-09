@@ -44,6 +44,10 @@ class icon_system_fontawesome extends \core\output\icon_system_fontawesome {
         $iconmap['core:i/fa-file-arrow-up'] = 'fa-file-arrow-up';
         // A suspended enrolment: a pause sign reads more clearly than a person with a cross.
         $iconmap['core:i/enrolmentsuspended'] = 'fa-pause';
+        // The Contents panel's activities: a tick in a circle when done, as on a finished section, and an asterisk
+        // (put in a circle by _toc.scss) when done without a pass grade, which is gentler than a cross.
+        $iconmap['core:t/completion_complete'] = 'fa-circle-check';
+        $iconmap['core:t/completion_fail'] = 'fa-asterisk';
         return $iconmap;
     }
 }

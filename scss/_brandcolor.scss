@@ -533,6 +533,11 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
         .snap-section-progress-icon {
             color: white!important;
         }
+        // The not-passed mark's circle in white, with a dark asterisk, which reads on any brand colour.
+        .snap-section-progress-failed-icon {
+            background-color: white!important;
+            color: #212529!important;
+        }
     }
 
     &#page-site-index #page-header,
