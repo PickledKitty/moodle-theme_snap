@@ -1798,6 +1798,37 @@ body.snap-resource-list {
       .activity-badges .badge {
         width: 100%;
       }
+
+      // The quick-edit pencil and the menu button leave the name no room beside them, so the name (with its pencil)
+      // takes a row of its own under the icon and menu button, and wraps at spaces to two lines before it's cut.
+      .activity-item {
+        .activity-grid {
+          grid-template-areas:  "icon         groupmode     groupmode      completion    actions"
+                                "name         name          name           name          name"
+                                "visibility   visibility    visibility     visibility    visibility"
+                                "dates        dates         dates          dates         dates"
+                                "altcontent   altcontent    altcontent     altcontent    altcontent"
+                                "afterlink    afterlink     afterlink      afterlink     afterlink"
+                                "availability availability  availability   availability  availability";
+        }
+        .activity-name-area {
+          margin-top: 0.5rem;
+        }
+        // The pencil only as wide as its icon, the rest of the row for the name.
+        .activityname .aalink.quickeditlink {
+          flex: 0 0 auto;
+          width: auto;
+        }
+        .activityname span.instancename {
+          max-height: none;
+          white-space: normal;
+          overflow-wrap: break-word;
+          word-break: normal;
+          display: -webkit-box;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 2;
+        }
+      }
     }
   }
 }

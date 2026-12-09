@@ -31,9 +31,11 @@ Feature: Files, folders and URLs next to each other share a row, and one on its 
     And the following "users" exist:
       | username | firstname | lastname | email                |
       | student1 | Student   | 1        | student1@example.com |
+      | teacher1 | Teacher   | 1        | teacher1@example.com |
     And the following "course enrolments" exist:
-      | user     | course | role    |
-      | student1 | C1     | student |
+      | user     | course | role           |
+      | student1 | C1     | student        |
+      | teacher1 | C1     | editingteacher |
     And the following "activities" exist:
       | activity | course | name          | intro              | section | externalurl          |
       | page     | C1     | Welcome page  | Start here.        | 1       |                      |
@@ -56,3 +58,13 @@ Feature: Files, folders and URLs next to each other share a row, and one on its 
     And the activity "Handbook" should fill its row
     And the activity "Welcome page" should fill its row
     And the "#region-main .course-content" "css_element" should meet accessibility standards
+
+  @javascript @accessibility
+  Scenario: In editing mode a file in a row of three shows its whole name
+    Given I change window size to "1600x1000"
+    And I am on the "C1" "Course" page logged in as "teacher1"
+    And I turn editing mode on
+    When I follow "Section 1"
+    Then the activities "Reading list, Week 1 slides, Library guide" should share a row equally
+    And the element "li.activity.modtype_resource .activityname span.instancename" should fit its width
+    And the "li.activity.modtype_resource" "css_element" should meet accessibility standards
