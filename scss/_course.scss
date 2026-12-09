@@ -4203,20 +4203,92 @@ body.path-course-index {
     align-items: center;
     margin-bottom: 2rem;
 
+    // An outline gear, as in the admin menu's (#snap-admin-icon). It's decorative: the tabs have their own names.
     .snap-secondary-navigation-icon {
         flex: 0 0 auto;
+        width: 1.75rem;
+        height: 1.75rem;
         margin-right: 0.5rem;
-        color: $gray-600;
+        color: var(--bs-secondary-color);
 
-        .icon {
-            margin: 0;
-            font-size: 1.25rem;
+        .snap-gear-icon {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 5;
+            stroke-miterlimit: 10;
         }
     }
 
-    .moremenu {
+    .moremenu,
+    .secondarynav-tabbar {
         flex: 1 1 auto;
         min-width: 0;
+    }
+
+    // Moodle 5.3 draws the bar with React (core/nav/Nav) once the page has loaded. It moves links into More until its
+    // list fits its container's height, so the container is one row high, as in Boost
+    // (theme/boost/scss/moodle/secondarynavigation.scss, which Snap doesn't load); in rem, so the row grows with the
+    // text size. Until it has measured itself it's out of sight, or the server's tabs (every link, on two rows) would
+    // show and then jump. Without JavaScript the server's tabs show as they are.
+    .jsenabled & .secondarynav-tabbar {
+        height: 2.5rem;
+
+        &:not(.secondarynav-measured) {
+            overflow: hidden;
+            opacity: 0;
+        }
+    }
+
+    // Moodle's design system draws them as pills; Snap shows them as tabs, as in earlier versions: links on a line, the
+    // current page's tab boxed and joined to the page below it. The line and box are darker than Bootstrap's tab borders
+    // so that the box, which shows which page this is, has 3:1 contrast in light and dark mode.
+    .secondarynav-tabbar .more-nav {
+        --snap-secnav-border: rgba(var(--bs-emphasis-color-rgb), 0.45);
+        gap: 0 0.125rem;
+        border-bottom: 1px solid var(--snap-secnav-border);
+    }
+
+    .secondarynav-tabbar .mds-nav-pill {
+        &,
+        &:visited,
+        &:hover,
+        &:active,
+        &.mds-nav-pill--selected,
+        &.mds-nav-pill--selected:visited,
+        &.mds-dropdown-trigger--open {
+            padding: 0.5rem 0.75rem;
+            margin-bottom: -1px;
+            border: 1px solid transparent;
+            border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0;
+            background-color: transparent;
+            color: var(--bs-link-color);
+        }
+
+        // Hovering over a tab, or opening More, draws a light box round it, lighter than the current tab's so the two
+        // can't be mixed up.
+        &:hover,
+        &.mds-dropdown-trigger--open {
+            border-color: var(--bs-border-color);
+            border-bottom-color: transparent;
+        }
+
+        &.mds-nav-pill--selected,
+        &.mds-nav-pill--selected:visited,
+        &.mds-nav-pill--selected:hover {
+            border-color: var(--snap-secnav-border);
+            border-bottom-color: var(--bs-body-bg);
+            background-color: var(--bs-body-bg);
+            color: var(--bs-body-color);
+        }
+
+        .mds-nav-pill__indicator {
+            display: none;
+        }
+    }
+
+    // More keeps Bootstrap's dropdown-toggle class, which takes away its focus outline (core.scss), as Boost notes.
+    .secondarynav-tabbar .mds-nav-pill.dropdown-toggle:focus {
+        box-shadow: none;
     }
 }
 
