@@ -2089,11 +2089,10 @@ body.snap-resource-card {
 // Change icons for activities in Snap.
 // -----------------------------------------------------------
 
-.course-section .moodle-actionmenu .icon.fa-ellipsis-vertical {
-    transition: transform 0.5s ease;
-    &::before {
-        content: "\f078";
-    }
+// The activity and section edit menus have a gear, as menus of actions and settings, so they don't look like the
+// pencil that edits a name or the chevrons that show more of a card. The button's name stays Moodle's "Edit".
+.course-section .moodle-actionmenu .icon.fa-ellipsis-vertical::before {
+    content: "\f013";
 }
 
 // Change Icons for Admin cog / Settings navigation.
@@ -2117,10 +2116,6 @@ body.snap-resource-card {
     a[href*="mod/feedback/analysis.php"] i.nav-missing-icon::before {
         content: fa-content($fa-var-chart-bar);
     }
-}
-
-.course-section .moodle-actionmenu .dropdown.show .icon.fa-ellipsis-vertical {
-    transform: rotate(180deg);
 }
 
 // Descriptions and labels (text and media areas): the last paragraph or alert's own bottom margin would make
