@@ -1031,6 +1031,71 @@ select,
     margin-bottom: 1em;
 }
 
+// The First name / Last name letter bars (core/initials_bar: Participants, grader report, assignment grading...).
+// Each letter is the same width, so narrow ones such as I still give a target of at least 24px (WCAG 2.5.8).
+.initialbar .page-link {
+    min-width: 1.75rem;
+    text-align: center;
+}
+
+// Moodle's two rows of 13 letters don't fit on phones, or in the grader report's and assignment's Filter by name
+// dropdown once the letters are this wide, and wrap unevenly (a lone M or Z). There the letters run on as one grid,
+// 9 to a row (A-I, J-R, S-Z), which fits at 320px, with All on its own row above.
+@mixin snap-initialbar-grid($justify) {
+    .initialbargroups {
+        // !important over Bootstrap's d-flex and justify-content-center, which are.
+        display: grid !important; // stylelint-disable-line declaration-no-important
+        flex-basis: 100%;
+        grid-template-columns: repeat(9, 1.75rem);
+        gap: 0.25rem;
+        justify-content: $justify !important; // stylelint-disable-line declaration-no-important
+        margin-bottom: 1rem;
+
+        > .pagination {
+            display: contents;
+        }
+
+        > .pagination:first-child > .page-item {
+            grid-column: 1 / -1;
+            justify-self: $justify;
+        }
+
+        > .pagination:not(:first-child) .page-link {
+            width: 100%;
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+        // Apart, so each letter has its own rounded box (Boost squares the ends of each row).
+        .page-item .page-link,
+        .page-item:first-child .page-link,
+        .page-item:last-child .page-link {
+            margin: 0;
+            border-radius: var(--bs-border-radius-sm);
+        }
+    }
+}
+
+// The label goes on its own row above the grid.
+@mixin snap-initialbar-label($align) {
+    .initialbar .initialbarlabel {
+        flex-basis: 100%;
+        margin-right: 0 !important; // stylelint-disable-line declaration-no-important
+        text-align: $align;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    @include snap-initialbar-label(center);
+    @include snap-initialbar-grid(center);
+}
+
+// After the phone rules, so the dropdown keeps to the left at every width.
+.initialsdropdownform {
+    @include snap-initialbar-label(start);
+    @include snap-initialbar-grid(start);
+}
+
 // -------------------------
 // Buttons, faux buttons styling & resets
 // -------------------------
