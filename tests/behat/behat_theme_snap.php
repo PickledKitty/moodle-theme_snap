@@ -2431,13 +2431,14 @@ JS;
     /**
      * Checks one computed style of the first element a CSS selector matches, such as a border's width or colour.
      *
-     * @Then /^the "(?P<property_string>[a-z-]+)" style of "(?P<selector_string>(?:[^"]|\\")*)" should be "(?P<value_string>(?:[^"]|\\")*)"$/
+     * @Then /^the "(?P<property_string>[a-z-]+)" style of "(?P<selector_string>(?:[^"]|\\")*)" should( not)? be "(?P<value_string>(?:[^"]|\\")*)"$/
      * @param string $property the CSS property, as getComputedStyle() names it
      * @param string $selector a CSS selector
-     * @param string $value the computed value expected, such as "3px" or "rgba(0, 0, 0, 0)"
+     * @param string $not " not" to check that the style is anything but the value
+     * @param string $value the computed value, such as "3px" or "rgba(0, 0, 0, 0)"
      * @throws ExpectationException
      */
-    public function the_style_of_should_be(string $property, string $selector, string $value): void {
+    public function the_style_of_should_be(string $property, string $selector, string $not, string $value): void {
         $actual = $this->getSession()->evaluateScript('(function() {
             var element = document.querySelector(' . json_encode($selector) . ');
             return element ? getComputedStyle(element).getPropertyValue(' . json_encode($property) . ') : null;
@@ -2445,9 +2446,12 @@ JS;
         if ($actual === null) {
             throw new ExpectationException("Nothing matches \"$selector\".", $this->getSession());
         }
-        if ($actual !== $value) {
+        if ($not === '' && $actual !== $value) {
             throw new ExpectationException("The $property of \"$selector\" is \"$actual\", not \"$value\".",
                 $this->getSession());
+        }
+        if ($not !== '' && $actual === $value) {
+            throw new ExpectationException("The $property of \"$selector\" is \"$value\".", $this->getSession());
         }
     }
 }

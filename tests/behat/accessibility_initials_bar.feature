@@ -45,9 +45,11 @@ Feature: The First name / Last name letters are big enough to tap
     And the ".lastinitial" "css_element" should meet accessibility standards
 
   @javascript @accessibility
-  Scenario: The letters in the grader report's Filter by name dropdown sit in rows of 9, which fit the dropdown
+  Scenario: The letters in the grader report's Filter by name dropdown sit in rows of 9, in a dropdown no wider than them
     Given I am on the "Course 1" "grades > Grader report > View" page logged in as "teacher1"
     When I click on "Filter by name" "combobox"
     Then ".initialsdropdownform .firstinitial" "css_element" should be visible
     And the "display" style of ".initialsdropdownform .firstinitial .initialbargroups" should be "grid"
+    And the "width" style of ".initialsdropdown" should not be "460px"
+    And the "z-index" style of ".initialsdropdown" should be "1053"
     And the ".initialsdropdownform" "css_element" should meet accessibility standards

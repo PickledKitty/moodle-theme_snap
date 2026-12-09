@@ -1096,6 +1096,19 @@ select,
     @include snap-initialbar-grid(start);
 }
 
+// The Filter by name dropdown is as wide as its rows of 9, and no wider than the screen. Moodle sets it to 460px
+// (grade/report/grader, mod/assign and mod/quiz styles.css), which left empty space beside the letters on desktop and
+// ran off the screen on phones.
+// min-content, as the letter bar is a wrapping flex box, which max-content would measure as one long line.
+body .initialsdropdown.dropdown-menu {
+    width: min-content;
+    max-width: calc(100vw - 1rem);
+    // Over the sidebar strip ($sidebar-z-index, 1050, in sidebarmenu.scss), which on narrow screens covered its right
+    // edge and the Apply button, and over the fixed header ($mr-nav-zindex, 1052), which covered its top when there's
+    // no room below the button and it opens upwards. Below dialogs (1055).
+    z-index: 1053;
+}
+
 // -------------------------
 // Buttons, faux buttons styling & resets
 // -------------------------
