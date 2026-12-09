@@ -3568,131 +3568,179 @@ span.editinstructions {
     margin: 0.5rem 0 0.5rem 0.5rem;
 }
 
-/**
- * Fixes to recent course activity page.
- * Note - excuse the awful CSS used here but terribly inconsistent markup across modules necessitates it.
- */
-#page-course-recent #region-main div.generalbox {
-    td,
-    > div {
-        font-family: $font-family-system;
-        font-size: $font-size-base;
-        margin-top: 0.5rem;
-
-        // Workshop - this is the best way we can possibly target the workshop divs as sadly only one div has
-        // a class (submission).
-        &[style],
-        &[style] + div.submission {
-            padding: 0 !important; // Please forgive !important - required to remove inline style in workshop.
-        }
-
-        // Glossary.
-        div.glossary-activity-content {
-            float: left;
-            margin-left: 10px;
-        }
-
-        // Questionnaire.
-        span div a img,
-        // Glossary.
-        & > div a img,
-        // Workshop.
-        & > a img {
-            margin-left: 25px;
-        }
-
-        + div.submission {
-            // Workshop data positioning.
-            margin-left: 10px;
-            // Get rid of bold title in workshop.
-            strong {
-                font-weight: 400;
-            }
-        }
-    }
-
-    table.forum-recent {
-        // Forum - get rid of bold title.
-        div.title.bold {
-            font-weight: 300;
-        }
-    }
-
-    h3 {
-        font-size: inherit;
-    }
-}
-
 // -------------------------
-// Course recent activity icons - set size to same as avatars.
+// Recent activity (course/recent.php). The filters in one block, each label above its field; each section a card;
+// each activity a row with its icon in its purpose colour (_blocks.scss), its type, its name and how many updates it
+// has, with its updates in a list under it (theme_snap/recent_activity).
 // -------------------------
+#page-course-recent #region-main {
+    // The filters side by side as far as they fit, and Since under them across the full width.
+    #id_filterscontainer {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+        column-gap: 1rem;
 
-#page-course-recent {
-
-    h3 {
-        margin-bottom: 0;
-
-        & > img.icon.smallicon {
-            width: 35px;
-            height: 35px;
-        }
-
-    }
-
-    #region-main td.userpicture {
-        width: 70px;
-        vertical-align: middle;
-
-        img {
-            margin-left: 25px;
+        > .moreless-actions,
+        > #fitem_id_date {
+            grid-column: 1 / -1;
         }
     }
 
-    #region-main form[id^="mform1"] > div.mb-3.fitem {
-        margin-left: 0;
+    #form-advanced-div {
+        display: contents;
     }
 
-    fieldset {
-        abbr[title]:after {
-            content: '';
-        }
+    // In line with the Filters heading, as the fields in Show more are.
+    #id_filterscontainer > .fitem {
+        padding-right: 0;
+        padding-left: 0;
     }
 
-    .mform .containsadvancedelements {
-
-        .fcontainer > .mb-3 {
+    // Each label above its field, and the button on the left under them.
+    .mform .fitem.row {
+        > .col-md-3,
+        > .col-md-9 {
+            flex: 0 0 100%;
             width: 100%;
-            > div:first-child {
-                max-width: 30%;
-                min-width: 27%;
-                margin-right: 1em;
-                > .felement {
-                    display: inline-block;
-                }
-            }
+            max-width: 100%;
+            padding-right: 0;
+            padding-left: 0;
         }
 
-        .fcontainer > .mb-3:nth-child(5) {
-            > div:first-child {
-                display: inline-block;
-            }
-            div.felement {
-                display: inline-block;
-            }
+        > .col-form-label {
+            padding-bottom: 0.25rem;
+        }
+    }
+
+    #form-advanced-div .form-select {
+        width: 100%;
+    }
+
+    #fitem_id_submitbutton > .col-md-3 {
+        display: none;
+    }
+
+    .snap-recent-since-help {
+        flex-basis: 100%;
+        margin-top: 0.25rem;
+        color: var(--bs-secondary-color);
+    }
+
+    // Each section a card.
+    .generalbox {
+        margin-bottom: 1rem;
+        padding-right: 1.25rem;
+        padding-left: 1.25rem;
+        border: 1px solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius-lg);
+
+        > h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.25rem;
+        }
+    }
+
+    .snap-recent-list {
+        margin: 0;
+    }
+
+    .snap-recent-row {
+        padding: 0.5rem 0;
+
+        + .snap-recent-row {
+            border-top: 1px solid var(--bs-border-color);
         }
 
-        .advanced.show {
-            display: inline-block;
-            > div:first-child {
-                display: inline-block;
-                .float-end.text-nowrap {
-                    float: right;
-                }
-            }
-            > .felement {
-                display: inline-block;
-                max-width: 60%;
-            }
+        > img.icon {
+            width: 1.5rem;
+            height: 1.5rem;
+            margin-right: 0.5rem;
+            vertical-align: middle;
+        }
+
+        // The activity's name stands out from its type and count by more than its colour (WCAG 1.4.1).
+        > a {
+            font-weight: 600;
+        }
+    }
+
+    // Icons without a purpose colour (branded ones, such as BigBlueButton's, and "other" ones, such as external
+    // tools'): lighter in dark mode, keeping their own hue, as in admin lists (_darkmode.scss).
+    .snap-recent-ownicon > img.icon {
+        @include dark-mode {
+            filter: invert(1) hue-rotate(180deg);
+        }
+    }
+
+    .snap-recent-type {
+        color: var(--bs-secondary-color);
+        font-size: 0.875rem;
+    }
+
+    .snap-recent-count {
+        margin-left: 0.5rem;
+        color: var(--bs-secondary-color);
+        font-size: 0.8125rem;
+        white-space: nowrap;
+    }
+
+    .snap-recent-count-updates {
+        padding: 0.125rem 0.5rem;
+        border-radius: 1rem;
+        background-color: var(--bs-secondary-bg);
+        color: var(--bs-body-color);
+        font-weight: 600;
+    }
+
+    // An activity's updates in a list under it, from the middle of its icon, each module's in the same plain style.
+    .snap-recent-updates {
+        margin: 0.5rem 0 0 calc(0.75rem - 1px);
+        padding-left: 1.25rem;
+        border-left: 2px solid var(--bs-border-color);
+
+        > li + li {
+            margin-top: 0.75rem;
+        }
+    }
+
+    // Sorted by date: the updates are the whole list, one under another.
+    .snap-recent-bydate {
+        margin: 0;
+        padding-left: 0;
+        border-left: 0;
+
+        > li + li {
+            margin-top: 0;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--bs-border-color);
+        }
+
+        > li {
+            padding-bottom: 0.75rem;
+        }
+
+        .title > img.icon {
+            margin-right: 0.25rem;
+        }
+    }
+
+    .snap-recent-update {
+        table {
+            width: auto;
+            margin: 0;
+            border: 0;
+        }
+
+        // Moodle's table borders are on the rows, except in tables with .table-reboot, as the forum's are.
+        tbody,
+        tr {
+            border: 0;
+        }
+
+        td {
+            padding: 0 0.75rem 0 0;
+            border: 0;
+            vertical-align: top;
         }
     }
 }

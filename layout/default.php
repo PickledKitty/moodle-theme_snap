@@ -206,6 +206,10 @@ if (in_array($PAGE->pagetype, ['backup-import', 'backup-backup', 'backup-restore
     // Activities' icons in the settings list in their purpose colours, as in the Activities block.
     $PAGE->requires->js_call_amd('theme_snap/import_icons', 'init', [\theme_snap\local::get_mod_purposes()]);
 }
+if ($PAGE->pagetype === 'course-recent') {
+    // Each activity's updates under it with a count, its icon in its purpose colour, and a note on the Since date.
+    $PAGE->requires->js_call_amd('theme_snap/recent_activity', 'init', [\theme_snap\local::get_mod_purposes()]);
+}
 if ($PAGE->pagetype === 'mod-assign-view') {
     // Text beside the plus that shows the rest of the feedback comments.
     $PAGE->requires->js_call_amd('theme_snap/assign_feedback_more', 'init');

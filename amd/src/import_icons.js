@@ -32,7 +32,7 @@
  * @param {string} src
  * @returns {string|null}
  */
-const modnameFromSrc = (src) => {
+export const modnameFromSrc = (src) => {
     const slash = src.match(/\/image\.php\/[^/]+\/([^/]+)\/[^/]+\/monologo\b/);
     if (slash) {
         return slash[1];
