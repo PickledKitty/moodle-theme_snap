@@ -110,6 +110,7 @@ $string['covercarouselslidedot'] = 'Go to slide {$a}';
 $string['coverimage'] = 'Cover image';
 $string['coverimagesmall'] = 'Image for small screens';
 $string['coverimagesmall_desc'] = 'Optional. Shown instead of the image above on screens narrower than 768px: a narrower or stacked version of a banner, so its text stays readable, or a portrait crop of a photo. In the Banner style it shows whole at its own shape: about 1500 × 600 pixels suits most phones, with the smallest text at least 75 pixels high. Keep text out of the bottom right corner, where the slide controls sit.';
+$string['coverslide'] = 'Slide {$a}';
 $string['covervideo'] = 'Cover video';
 $string['comingsoon'] = 'Coming soon!';
 $string['createnewsections'] = 'Create new sections';

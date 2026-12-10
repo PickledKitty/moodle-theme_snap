@@ -72,80 +72,26 @@ $snapsettings->add(new admin_setting_configselect('theme_snap/cover_carousel_sty
         'banner' => new \core\lang_string('covercarouselstylebanner', 'theme_snap'),
     ]));
 
-$name = 'theme_snap/slide_one_image';
-$title = new \core\lang_string('coverimage', 'theme_snap');
-$description = '';
-$opts = array('accepted_types' => array('.png', '.jpg', '.gif', '.webp', '.svg'));
-$setting = new admin_setting_configstoredfile($name, $title, $description, 'slide_one_image', 0, $opts);
-$snapsettings->add($setting);
+// Each slide's settings together, under its own heading: on wide screens the slides sit side by side, one column each
+// (_themesettings.scss), and on narrow screens one after another.
+$opts = ['accepted_types' => ['.png', '.jpg', '.gif', '.webp', '.svg']];
+foreach (['one', 'two', 'three'] as $number => $slide) {
+    $snapsettings->add(new \theme_snap\admin_setting_subheading("theme_snap/slide_{$slide}_heading",
+        new \core\lang_string('coverslide', 'theme_snap', $number + 1)));
 
-$name = 'theme_snap/slide_two_image';
-$title = new \core\lang_string('coverimage', 'theme_snap');
-$description = '';
-$opts = array('accepted_types' => array('.png', '.jpg', '.gif', '.webp', '.svg'));
-$setting = new admin_setting_configstoredfile($name, $title, $description, 'slide_two_image', 0, $opts);
-$snapsettings->add($setting);
+    $snapsettings->add(new admin_setting_configstoredfile("theme_snap/slide_{$slide}_image",
+        new \core\lang_string('coverimage', 'theme_snap'), '', "slide_{$slide}_image", 0, $opts));
 
-$name = 'theme_snap/slide_three_image';
-$title = new \core\lang_string('coverimage', 'theme_snap');
-$description = '';
-$opts = array('accepted_types' => array('.png', '.jpg', '.gif', '.webp', '.svg'));
-$setting = new admin_setting_configstoredfile($name, $title, $description, 'slide_three_image', 0, $opts);
-$snapsettings->add($setting);
+    // Optional image for small screens (below 768px), shown there instead: a narrower banner, or a portrait crop.
+    $snapsettings->add(new admin_setting_configstoredfile("theme_snap/slide_{$slide}_image_small",
+        new \core\lang_string('coverimagesmall', 'theme_snap'), new \core\lang_string('coverimagesmall_desc', 'theme_snap'),
+        "slide_{$slide}_image_small", 0, $opts));
 
-// Optional images for small screens (below 768px), shown there instead: a narrower banner, or a portrait crop.
-$snapsettings->add(new admin_setting_configstoredfile('theme_snap/slide_one_image_small',
-    new \core\lang_string('coverimagesmall', 'theme_snap'), new \core\lang_string('coverimagesmall_desc', 'theme_snap'),
-    'slide_one_image_small', 0, $opts));
+    $snapsettings->add(new admin_setting_configtext_with_maxlength("theme_snap/slide_{$slide}_title",
+        new \core\lang_string('title', 'theme_snap'), '', '', PARAM_RAW_TRIMMED, null, 60));
 
-$snapsettings->add(new admin_setting_configstoredfile('theme_snap/slide_two_image_small',
-    new \core\lang_string('coverimagesmall', 'theme_snap'), new \core\lang_string('coverimagesmall_desc', 'theme_snap'),
-    'slide_two_image_small', 0, $opts));
-
-$snapsettings->add(new admin_setting_configstoredfile('theme_snap/slide_three_image_small',
-    new \core\lang_string('coverimagesmall', 'theme_snap'), new \core\lang_string('coverimagesmall_desc', 'theme_snap'),
-    'slide_three_image_small', 0, $opts));
-
-$name = 'theme_snap/slide_one_title';
-$title = new \core\lang_string('title', 'theme_snap');
-$description = '';
-$default = '';
-$setting = new admin_setting_configtext_with_maxlength($name, $title, $description, $default, PARAM_RAW_TRIMMED, null, 60);
-$snapsettings->add($setting);
-
-$name = 'theme_snap/slide_two_title';
-$title = new \core\lang_string('title', 'theme_snap');
-$description = '';
-$default = '';
-$setting = new admin_setting_configtext_with_maxlength($name, $title, $description, $default, PARAM_RAW_TRIMMED, null, 60);
-$snapsettings->add($setting);
-
-$name = 'theme_snap/slide_three_title';
-$title = new \core\lang_string('title', 'theme_snap');
-$description = '';
-$default = '';
-$setting = new admin_setting_configtext_with_maxlength($name, $title, $description, $default, PARAM_RAW_TRIMMED, null, 60);
-$snapsettings->add($setting);
-
-$name = 'theme_snap/slide_one_subtitle';
-$title = new \core\lang_string('subtitle', 'theme_snap');
-$description = '';
-$default = '';
-$setting = new admin_setting_configtext_with_maxlength($name, $title, $description, $default, PARAM_RAW_TRIMMED, null, 130);
-$snapsettings->add($setting);
-
-$name = 'theme_snap/slide_two_subtitle';
-$title = new \core\lang_string('subtitle', 'theme_snap');
-$description = '';
-$default = '';
-$setting = new admin_setting_configtext_with_maxlength($name, $title, $description, $default, PARAM_RAW_TRIMMED, null, 130);
-$snapsettings->add($setting);
-
-$name = 'theme_snap/slide_three_subtitle';
-$title = new \core\lang_string('subtitle', 'theme_snap');
-$description = '';
-$default = '';
-$setting = new admin_setting_configtext_with_maxlength($name, $title, $description, $default, PARAM_RAW_TRIMMED, null, 130);
-$snapsettings->add($setting);
+    $snapsettings->add(new admin_setting_configtext_with_maxlength("theme_snap/slide_{$slide}_subtitle",
+        new \core\lang_string('subtitle', 'theme_snap'), '', '', PARAM_RAW_TRIMMED, null, 130));
+}
 
 $settings->add($snapsettings);

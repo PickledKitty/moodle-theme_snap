@@ -2536,4 +2536,36 @@ JS;
                 "\"$edgeselector\" ({$edge}px).", $this->getSession());
         }
     }
+
+    /**
+     * Checks that two elements' tops are level (to the pixel): they sit side by side.
+     *
+     * @Then /^the top of "(?P<selector_string>(?:[^"]|\\")*)" should be level with the top of "(?P<other_string>(?:[^"]|\\")*)"$/
+     * @param string $selector a CSS selector for one element
+     * @param string $otherselector a CSS selector for the other
+     * @throws ExpectationException
+     */
+    public function the_top_of_should_be_level_with_the_top_of(string $selector, string $otherselector): void {
+        [[$top], [$othertop]] = $this->vertical_edges([$selector, $otherselector]);
+        if (abs($top - $othertop) > 1) {
+            throw new ExpectationException("The top of \"$selector\" is at {$top}px, not level with the top of " .
+                "\"$otherselector\" ({$othertop}px).", $this->getSession());
+        }
+    }
+
+    /**
+     * Checks that an element ends at or above the top of another: it comes before it, not beside it.
+     *
+     * @Then /^"(?P<selector_string>(?:[^"]|\\")*)" should be above "(?P<other_string>(?:[^"]|\\")*)"$/
+     * @param string $selector a CSS selector for the element that should be above
+     * @param string $otherselector a CSS selector for the element that should be below it
+     * @throws ExpectationException
+     */
+    public function should_be_above(string $selector, string $otherselector): void {
+        [[, $bottom], [$othertop]] = $this->vertical_edges([$selector, $otherselector]);
+        if ($bottom > $othertop) {
+            throw new ExpectationException("\"$selector\" ends at {$bottom}px, below the top of \"$otherselector\" " .
+                "({$othertop}px).", $this->getSession());
+        }
+    }
 }
