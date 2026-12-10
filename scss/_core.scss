@@ -4724,6 +4724,9 @@ table#user-grades tr.avg td.cell {
 #page-grade-report-grader-index {
     section#region-main {
         display: grid;
+        // One column no wider than the page. Left to grow, it took the table's width (3000px on a phone) and so did
+        // everything above the table: the secondary tabs and the search and filter bar ran off the screen.
+        grid-template-columns: minmax(0, 1fr);
     }
 
     // Some space between the name column's heading and its sort icon.
@@ -4734,6 +4737,12 @@ table#user-grades tr.avg td.cell {
         th.header.user,
         #studentheader {
             left: 0;
+        }
+
+        // No blank space after the last column. Moodle pads the table by 6em from 768px up (grade/report/grader/
+        // styles.css), for Boost's drawer buttons over the right edge; Snap's sidebar sits beside the page instead.
+        table {
+            padding-right: 0;
         }
     }
     &.path-grade-report-grader .grade_report_edit_button {
@@ -8514,6 +8523,77 @@ body#page-mod-assign-grading.path-mod-assign .gradingtable {
     font-size: 80%;
   }
 }
+
+// The bar above the grader report, assignment submissions, quiz results and the like (the report title or selector,
+// Search users, Filter by name, and on assignments Advanced, Clear all and Grade). When its items don't fit on one line
+// they wrap onto the next, instead of squeezing Search users until it no longer reads as a search box and running off
+// the screen. On phones Search users has a line of its own, and the dividers go, as they'd sit at the ends of lines.
+.tertiary-navigation > .d-flex {
+    flex-wrap: wrap;
+
+    > .navitem:has(> .user-search) {
+        min-width: 13rem;
+
+        .user-search {
+            flex-grow: 1;
+        }
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .tertiary-navigation > .d-flex {
+        gap: 1rem 0.5rem;
+        margin-bottom: 1rem;
+
+        > .navitem {
+            margin-bottom: 0;
+        }
+
+        > .navitem-divider {
+            display: none !important; // stylelint-disable-line declaration-no-important
+            // (Over Bootstrap's d-sm-flex, which is !important.)
+        }
+
+        // The rest share each line: the title or report selector on its own, Search users full width on its own,
+        // then the filters and buttons side by side, stretched to fill the line between them.
+        > .navitem {
+            flex: 1 1 auto;
+            margin-right: 0;
+        }
+
+        > .navitem:has(> h2),
+        > .navitem:has(> .tertiary-navigation-selector),
+        > .navitem:has(> .user-search) {
+            flex-basis: 100%;
+        }
+
+        // The main action (Grade on assignments) on its own line after the filters, so Clear filters isn't taken
+        // to belong to it.
+        > .navitem:has(> .btn-primary) {
+            flex-basis: 100%;
+        }
+
+        .user-search,
+        .user-search .simplesearchform {
+            width: 100%;
+        }
+
+        // Link buttons (Clear filters) get an outline in their own colour, like the buttons beside them.
+        > .navitem > .btn-link {
+            border: 1px solid currentColor;
+            text-decoration: none;
+        }
+
+        > .navitem > .btn,
+        > .navitem > .action-menu,
+        > .navitem > .action-menu .action-menu-trigger,
+        > .navitem > .action-menu .dropdown,
+        > .navitem > .action-menu .dropdown-toggle {
+            width: 100%;
+        }
+    }
+}
+
 @media print {
   .tertiary-navigation {
     display: none;

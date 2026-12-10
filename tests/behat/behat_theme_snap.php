@@ -2454,4 +2454,26 @@ JS;
             throw new ExpectationException("The $property of \"$selector\" is \"$value\".", $this->getSession());
         }
     }
+
+    /**
+     * Checks that the first element a CSS selector matches ends inside the browser window, not past its right edge.
+     *
+     * @Then /^the right edge of "(?P<selector_string>(?:[^"]|\\")*)" should be inside the window$/
+     * @param string $selector a CSS selector
+     * @throws ExpectationException
+     */
+    public function the_right_edge_of_should_be_inside_the_window(string $selector): void {
+        $result = $this->getSession()->evaluateScript('(function() {
+            var element = document.querySelector(' . json_encode($selector) . ');
+            return element ? [element.getBoundingClientRect().right, document.documentElement.clientWidth] : null;
+        })()');
+        if ($result === null) {
+            throw new ExpectationException("Nothing matches \"$selector\".", $this->getSession());
+        }
+        [$right, $width] = $result;
+        if ($right > $width) {
+            throw new ExpectationException("\"$selector\" ends at {$right}px, past the window's {$width}px.",
+                $this->getSession());
+        }
+    }
 }
