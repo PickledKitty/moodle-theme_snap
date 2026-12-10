@@ -2295,10 +2295,11 @@ body.path-course #moodle-page #page-header {
         min-width: 0;
     }
 
+    // Lines at least 26px apart, so the links' 24px tap areas (below) don't overlap when the crumbs wrap.
     .breadcrumb {
         display: block;
         margin: 0;
-        line-height: 1.4;
+        line-height: max(1.4em, 26px);
     }
 
     // .breadcrumb in the selector: more specific than Boost's phone rules (.breadcrumb:not(:empty) .breadcrumb-item),
@@ -2312,6 +2313,12 @@ body.path-course #moodle-page #page-header {
         span {
             display: inline;
             white-space: normal;
+        }
+
+        // Each link is a target at least 24px tall (WCAG 2.5.8) without growing the text: padding above and below
+        // makes up the difference from its text's height (about 1.16em in Roboto). Inline, so long names still wrap.
+        a {
+            padding-block: max(0px, calc(12px - 0.58em));
         }
 
         + .breadcrumb-item::before {
@@ -2363,6 +2370,7 @@ body.path-course #moodle-page #page-header {
         align-items: center;
         gap: 0.35em;
         margin-left: auto;
+        min-height: 24px;
         font-size: 1.1rem;
         font-weight: 400;
         white-space: nowrap;

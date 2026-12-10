@@ -2538,6 +2538,35 @@ JS;
     }
 
     /**
+     * Checks that every visible element matching a selector is at least so many pixels tall: a tap target check.
+     * An inline element that wraps is checked line by line.
+     *
+     * @Then /^every "(?P<selector_string>(?:[^"]|\\")*)" should be at least (?P<height_number>\d+) pixels tall$/
+     * @param string $selector a CSS selector for the elements
+     * @param int $height the smallest height allowed, in CSS pixels
+     * @throws ExpectationException
+     */
+    public function every_should_be_at_least_pixels_tall(string $selector, int $height): void {
+        $heights = $this->getSession()->evaluateScript('(function(selector) {
+            var heights = [];
+            document.querySelectorAll(selector).forEach(function(element) {
+                Array.prototype.forEach.call(element.getClientRects(), function(rect) {
+                    heights.push(rect.height);
+                });
+            });
+            return heights;
+        })(' . json_encode($selector) . ')');
+        if (empty($heights)) {
+            throw new ExpectationException("Nothing visible matches \"$selector\".", $this->getSession());
+        }
+        $smallest = min($heights);
+        if ($smallest < $height) {
+            throw new ExpectationException("\"$selector\" is only {$smallest}px tall in places, not at least {$height}px.",
+                $this->getSession());
+        }
+    }
+
+    /**
      * Checks that two elements' tops are level (to the pixel): they sit side by side.
      *
      * @Then /^the top of "(?P<selector_string>(?:[^"]|\\")*)" should be level with the top of "(?P<other_string>(?:[^"]|\\")*)"$/
