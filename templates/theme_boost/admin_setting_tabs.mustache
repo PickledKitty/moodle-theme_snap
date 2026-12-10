@@ -17,6 +17,9 @@
 {{!
     @template theme_snap/admin_setting_tabs
 
+    Snap's settings page tabs: a list on the left on wide screens; on narrow ones a row of tabs with the rest under
+    More, like the secondary navigation (theme_snap/admin_tabs moves them).
+
 
     Example context (json):
     {
@@ -37,18 +40,32 @@
     }
 }}
 <div class="row">
-<ul id="snap-admin-tabs" class="nav nav-tabs col-sm-3" role="tablist">
+<div class="col-lg-3">
+<ul id="snap-admin-tabs" class="nav nav-tabs more-nav" role="tablist">
     {{#tabs}}
-        <li class="nav-item">
-            <a href="#{{name}}" class="nav-link {{#active}}active{{/active}}" data-bs-toggle="tab" role="tab">{{displayname}}</a>
+        <li class="nav-item" role="presentation">
+            <a href="#{{name}}" id="snap-admin-tab-{{name}}" class="nav-link {{#active}}active{{/active}}" data-bs-toggle="tab" role="tab"
+                aria-controls="{{name}}" aria-selected="{{#active}}true{{/active}}{{^active}}false{{/active}}"
+                {{^active}}tabindex="-1"{{/active}}>{{displayname}}</a>
         </li>
     {{/tabs}}
+    <li class="nav-item dropdown snap-admin-tabs-more d-none" role="presentation" data-region="morebutton">
+        <a class="nav-link dropdown-toggle" href="#" id="snap-admin-tabs-more" role="tab" data-bs-toggle="dropdown"
+            aria-haspopup="true" aria-expanded="false" tabindex="-1">{{#str}}moremenu, core{{/str}}</a>
+        <ul class="dropdown-menu dropdown-menu-end" role="menu" aria-labelledby="snap-admin-tabs-more" data-region="moredropdown"></ul>
+    </li>
 </ul>
-<div class="tab-content col-sm-9">
+</div>
+<div class="tab-content col-lg-9">
     {{#tabs}}
-        <div class="tab-pane {{#active}}active{{/active}}" id="{{name}}" role="tabpanel">
+        <div class="tab-pane {{#active}}active{{/active}}" id="{{name}}" role="tabpanel" aria-labelledby="snap-admin-tab-{{name}}">
             {{{html}}}
         </div>
     {{/tabs}}
 </div>
 </div>
+{{#js}}
+    require(['theme_snap/admin_tabs'], function(adminTabs) {
+        adminTabs.init('snap-admin-tabs');
+    });
+{{/js}}

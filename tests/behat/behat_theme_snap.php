@@ -2554,7 +2554,7 @@ JS;
     }
 
     /**
-     * Checks that an element ends at or above the top of another: it comes before it, not beside it.
+     * Checks that an element ends at or above the top of another (to the pixel): it comes before it, not beside it.
      *
      * @Then /^"(?P<selector_string>(?:[^"]|\\")*)" should be above "(?P<other_string>(?:[^"]|\\")*)"$/
      * @param string $selector a CSS selector for the element that should be above
@@ -2563,7 +2563,7 @@ JS;
      */
     public function should_be_above(string $selector, string $otherselector): void {
         [[, $bottom], [$othertop]] = $this->vertical_edges([$selector, $otherselector]);
-        if ($bottom > $othertop) {
+        if ($bottom > $othertop + 1) {
             throw new ExpectationException("\"$selector\" ends at {$bottom}px, below the top of \"$otherselector\" " .
                 "({$othertop}px).", $this->getSession());
         }

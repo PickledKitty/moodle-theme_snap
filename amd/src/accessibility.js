@@ -542,47 +542,7 @@ define(['jquery', 'core/str', 'core/event', 'core_form/events', 'bootstrap/util/
                     }
                     setCourseModalFocusManagement();
 
-                    /**
-                     * Persist the active admin settings tab across page reloads.
-                     */
-                    function persistAdminSettingsTabs() {
-                        const tabContainer = document.getElementById('snap-admin-tabs');
-                        if (!tabContainer) {
-                            return;
-                        }
-                        const section = new URLSearchParams(window.location.search).get('section') || 'default';
-                        const storageKey = 'snap_admin_activetab_' + section;
-                        const savedTab = sessionStorage.getItem(storageKey);
-
-                        if (savedTab) {
-                            const tabLink = tabContainer.querySelector('.nav-link[href="#' + savedTab + '"]');
-                            if (tabLink) {
-                                const currentActive = tabContainer.querySelector('.nav-link.active');
-                                if (currentActive) {
-                                    currentActive.classList.remove('active');
-                                }
-                                const currentPane = document.querySelector('.tab-content .tab-pane.active');
-                                if (currentPane) {
-                                    currentPane.classList.remove('active');
-                                }
-                                tabLink.classList.add('active');
-                                const pane = document.getElementById(savedTab);
-                                if (pane) {
-                                    pane.classList.add('active');
-                                }
-                                tabLink.focus();
-                            }
-                        }
-
-                        tabContainer.addEventListener('click', function(e) {
-                            const link = e.target.closest('.nav-link');
-                            if (link) {
-                                const tabName = link.getAttribute('href').replace('#', '');
-                                sessionStorage.setItem(storageKey, tabName);
-                            }
-                        });
-                    }
-                    persistAdminSettingsTabs();
+                    // The settings page tabs remember the open tab themselves (theme_snap/admin_tabs).
 
                     // Local accessibility plugin button from Snap header
                     const accessibilityIcon = document.getElementById('local-accessibility-buttoncontainer');

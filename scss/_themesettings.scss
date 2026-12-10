@@ -32,8 +32,8 @@
         margin-top: 1rem;
     }
 
-    // Save button on large screen.
-    @include media-breakpoint-up(sm) {
+    // Save button in line with the settings, beside the tab list (from 992px, admin_setting_tabs.mustache).
+    @include media-breakpoint-up(lg) {
         button[type=submit] {
             margin-left: 27%;
         }
@@ -49,16 +49,78 @@
 // -------------------------
 // Tab styles.
 // -------------------------
+// On narrow screens a row like the secondary navigation (_course.scss): links on a line, the current tab boxed and
+// joined to the settings below, the rest under More (admin_tabs.js). From 992px a list down the left, the current
+// tab marked by a bar beside it as well as its colour. The line, box and bar have 3:1 contrast in light and dark.
 #snap-admin-tabs {
-    display: block;
+    --snap-secnav-border: rgba(var(--bs-emphasis-color-rgb), 0.45);
 
-    border-bottom: 0;
     .nav-item {
         float: none;
         margin: 0 !important;
     }
-    .nav-link {
-        border: none !important;
+
+    @include media-breakpoint-down(lg) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 .125rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--snap-secnav-border);
+
+        // With JavaScript the row doesn't wrap: what doesn't fit goes under More.
+        .jsenabled & {
+            flex-wrap: nowrap;
+        }
+
+        > .nav-item {
+            flex: 0 0 auto;
+        }
+
+        > .nav-item > .nav-link {
+            margin-bottom: -1px;
+            padding: .5rem .75rem;
+            border: 1px solid transparent !important;
+            border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0;
+            background-color: transparent;
+            color: $brand-primary;
+            white-space: nowrap;
+
+            // Hovering over a tab, or opening More, draws a light box round it, lighter than the current tab's.
+            &:hover,
+            &.show {
+                border-color: var(--bs-border-color) !important;
+                border-bottom-color: transparent !important;
+            }
+
+            &.active,
+            &.active:hover {
+                border-color: var(--snap-secnav-border) !important;
+                border-bottom-color: var(--bs-body-bg) !important;
+                background-color: var(--bs-body-bg);
+                color: var(--bs-body-color);
+            }
+        }
+
+    }
+
+    @include media-breakpoint-up(lg) {
+        display: block;
+        border-bottom: 0;
+
+        .nav-link {
+            border: none !important;
+            border-left: 3px solid transparent !important;
+            border-radius: 0;
+
+            &.active {
+                border-left-color: var(--snap-secnav-border) !important;
+            }
+        }
+    }
+
+    // More keeps Bootstrap's dropdown-toggle class, which takes away its focus outline (core.scss).
+    .dropdown-toggle:focus {
+        box-shadow: none;
     }
 }
 
