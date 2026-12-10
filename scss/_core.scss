@@ -2776,11 +2776,13 @@ body.path-course #moodle-page #page-header {
             background-image: none;
         }
 
+        // Each button is a 24px square, big enough to tap, with the small dot (a wider bar for the current slide)
+        // drawn in the middle of it.
         .carousel-indicators {
             position: static;
             align-items: center;
             margin: 0;
-            gap: .4em;
+            gap: 0;
             list-style: none;
             padding: 0;
 
@@ -2790,19 +2792,53 @@ body.path-course #moodle-page #page-header {
             }
 
             button {
+                display: flex;
+                align-items: center;
+                justify-content: center;
                 flex: 0 0 auto;
                 box-sizing: border-box;
-                width: 7px;
-                height: 7px;
+                width: 24px;
+                height: 24px;
                 margin: 0;
+                padding: 0;
                 border-radius: 999px;
                 border: none;
-                background-color: rgba(255, 255, 255, 0.45);
+                background-color: transparent;
                 opacity: 1;
-                @include transition(width .3s ease, background-color .3s ease);
+
+                &::before {
+                    content: "";
+                    display: block;
+                    flex: 0 0 auto;
+                    width: 7px;
+                    height: 7px;
+                    border-radius: 999px;
+                    background-color: rgba(255, 255, 255, 0.45);
+                    @include transition(width .3s ease, background-color .3s ease);
+                }
+
+                &:hover::before {
+                    background-color: rgba(255, 255, 255, 0.8);
+                }
+
+                &:focus {
+                    outline: none;
+                    box-shadow: none;
+                }
+
+                &:focus-visible {
+                    outline: 2px solid white;
+                    outline-offset: 0;
+                }
             }
 
+            // The current slide's wider bar gets a wider button, so the focus ring has room around it.
             .active {
+                width: 32px;
+            }
+
+            .active::before,
+            .active:hover::before {
                 width: 22px;
                 background-color: white;
             }
