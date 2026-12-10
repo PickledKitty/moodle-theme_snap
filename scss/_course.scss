@@ -1217,6 +1217,12 @@ body.format-singleactivity {
     display: none;
 }
 
+// Not on pages with their own bar pinned to the bottom of the window (Moodle's sticky footer: assignment submissions'
+// paging, for one), where it sat on top of that bar. Previous and next belong to the activity's own pages.
+body:has(#sticky-footer) .activity-navigation {
+    display: none;
+}
+
 
 /* snap has its own implimentation of these, so hide moodles */
 .activityinstance .accesshide,
