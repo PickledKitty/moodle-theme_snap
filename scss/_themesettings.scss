@@ -195,6 +195,12 @@
     div[id^="admin-slide_"] .form-defaultinfo {
         display: none;
     }
+
+    // The image types are said once, in the carousel's description (cover_settings.php), not under every image.
+    div[id^="admin-slide_"] .filetypes-descriptions-intro,
+    div[id^="admin-slide_"] .form-filetypes-descriptions {
+        display: none;
+    }
 }
 // -------------------------
 // Tab - Snap Feeds.

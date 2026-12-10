@@ -50,9 +50,16 @@ foreach (['start', 'end'] as $end) {
 }
 
 // Cover carousel.
+// What all the slides share is said once here, not under each slide: the image types (from the list the file pickers
+// accept; Moodle's own lists of them are hidden on the slides, _themesettings.scss) and the image for small screens.
+$opts = ['accepted_types' => ['.png', '.jpg', '.gif', '.webp', '.svg']];
+$types = $opts['accepted_types'];
+sort($types);
 $name = 'theme_snap/cover_carousel_heading';
 $heading = new \core\lang_string('covercarousel', 'theme_snap');
-$description = new \core\lang_string('covercarouseldescription', 'theme_snap');
+$description = get_string('covercarouseldescription', 'theme_snap') .
+    \html_writer::tag('p', get_string('coverslidefiletypes', 'theme_snap', implode(', ', $types))) .
+    \html_writer::tag('p', get_string('coverimagesmall_desc', 'theme_snap'));
 $setting = new admin_setting_heading($name, $heading, $description);
 $snapsettings->add($setting);
 
@@ -74,7 +81,6 @@ $snapsettings->add(new admin_setting_configselect('theme_snap/cover_carousel_sty
 
 // Each slide's settings together, under its own heading: on wide screens the slides sit side by side, one column each
 // (_themesettings.scss), and on narrow screens one after another.
-$opts = ['accepted_types' => ['.png', '.jpg', '.gif', '.webp', '.svg']];
 foreach (['one', 'two', 'three'] as $number => $slide) {
     $snapsettings->add(new \theme_snap\admin_setting_subheading("theme_snap/slide_{$slide}_heading",
         new \core\lang_string('coverslide', 'theme_snap', $number + 1)));
@@ -82,9 +88,9 @@ foreach (['one', 'two', 'three'] as $number => $slide) {
     $snapsettings->add(new admin_setting_configstoredfile("theme_snap/slide_{$slide}_image",
         new \core\lang_string('coverimage', 'theme_snap'), '', "slide_{$slide}_image", 0, $opts));
 
-    // Optional image for small screens (below 768px), shown there instead: a narrower banner, or a portrait crop.
+    // Optional image for small screens (below 768px), shown there instead: explained in the carousel's description.
     $snapsettings->add(new admin_setting_configstoredfile("theme_snap/slide_{$slide}_image_small",
-        new \core\lang_string('coverimagesmall', 'theme_snap'), new \core\lang_string('coverimagesmall_desc', 'theme_snap'),
+        new \core\lang_string('coverimagesmall', 'theme_snap'), '',
         "slide_{$slide}_image_small", 0, $opts));
 
     $snapsettings->add(new admin_setting_configtext_with_maxlength("theme_snap/slide_{$slide}_title",

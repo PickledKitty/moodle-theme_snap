@@ -14,7 +14,7 @@
 # along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 #
 # Tests for the carousel slides' settings on Snap's Cover display settings: grouped by slide under headings, side
-# by side on wide screens and one after another on narrow ones.
+# by side on wide screens and one after another on narrow ones; what they share is said once, above them.
 #
 # @package    theme_snap
 # @copyright  2026 PickledKitty
@@ -37,6 +37,12 @@ Feature: The carousel slides' settings are grouped by slide
     And "Slide 3" "heading" should exist
     And the top of "#admin-slide_two_heading" should be level with the top of "#admin-slide_one_heading"
     And the top of "#admin-slide_three_title" should be level with the top of "#admin-slide_one_title"
+    # What the slides share is said once, above them, not under each slide.
+    And I should see "Slide images can be .gif, .jpg, .png, .svg, .webp files."
+    And I should see "Each slide can also have an image for small screens"
+    And "#admin-slide_one_image .form-filetypes-descriptions" "css_element" should not be visible
+    And "#admin-slide_two_image_small .form-filetypes-descriptions" "css_element" should not be visible
+    And I should not see "Each slide can also have an image" in the "#admin-slide_three_image_small" "css_element"
     And the "#themesnapcoverdisplay" "css_element" should meet accessibility standards
 
   @javascript @accessibility
