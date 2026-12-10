@@ -8838,6 +8838,13 @@ li.section.main {
   }
 }
 
+// Links on a line of their own in the footer (Data retention summary, Get the mobile app, Purge all caches) are at
+// least 24px tall to tap (WCAG 2.5.8). Where the footer's text is small, on phones, they were 17px.
+#page-footer > div > a:only-child {
+    display: inline-block;
+    min-height: 24px;
+}
+
 // Test sites still show the footer pop-up, whose links are told from the text around them only by colour.
 .footer-content-popover a {
   text-decoration: underline;
