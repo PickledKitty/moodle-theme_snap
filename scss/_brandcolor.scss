@@ -1408,6 +1408,16 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
             color: $brand-primary;
         }
     }
+    // The bulk editing footer's Availability, Duplicate, Move and Delete show a tint of the brand colour behind them
+    // under the mouse, as Bootstrap's plain .btn doesn't change on hover. Not while they're disabled (nothing selected:
+    // Moodle marks them with the class). Dark mode: a dark brand tint over the footer, as a light one would take the
+    // light label under 4.5:1 (5.2:1 with Snap's purple; 7.1:1 in light mode).
+    .sticky-footer-content.bulkactions [data-for="bulkaction"]:not(.disabled):not(:disabled):hover {
+        background-color: rgba($brand-primary, 0.1);
+        @include dark-mode {
+            background-color: rgba($brand-primary, 0.3);
+        }
+    }
     // Adjust color of bulk checkbox.
     &.bulkenabled .activity-item .bulkselect,
     &.bulkenabled .bulkactions {
