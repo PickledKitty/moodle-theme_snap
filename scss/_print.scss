@@ -5,6 +5,17 @@
 
 /* stylelint-disable declaration-no-important*/
 
+// Page margins when printing (@page only applies to printing, so it needs no @media print). The margin comes from a
+// mixin because Moodle's SCSS compiler (scssphp) wraps declarations written straight into @page in a stray selector
+// left over from an earlier rule, and browsers then ignore the margin. Declarations from an @include aren't wrapped.
+@mixin snap-print-page-margins {
+    margin: 2cm;
+}
+
+@page {
+    @include snap-print-page-margins;
+}
+
 @media print {
     body {
         color: $body-color;
@@ -18,10 +29,6 @@
     #mr-nav,
     #moodle-footer {
         display: none;
-    }
-
-    @page {
-        margin: 2cm;
     }
 
     h1,

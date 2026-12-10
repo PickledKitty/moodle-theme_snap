@@ -2538,6 +2538,44 @@ JS;
     }
 
     /**
+     * Checks the page margin for printing, as the browser reads it from the page's @page rules (Behat can't print).
+     * The last @page rule with a margin wins, as in the browser.
+     *
+     * @Then /^the printed page margin should be "(?P<margin_string>(?:[^"]|\\")*)"$/
+     * @param string $margin the expected margin, as the browser gives it back (e.g. "2cm")
+     * @throws ExpectationException
+     */
+    public function the_printed_page_margin_should_be(string $margin): void {
+        $found = $this->getSession()->evaluateScript('(function() {
+            var margin = "";
+            var look = function(rules) {
+                Array.prototype.forEach.call(rules, function(rule) {
+                    if (window.CSSPageRule && rule instanceof CSSPageRule) {
+                        if (rule.style.margin) {
+                            margin = rule.style.margin;
+                        }
+                    } else if (rule.cssRules) {
+                        look(rule.cssRules);
+                    }
+                });
+            };
+            Array.prototype.forEach.call(document.styleSheets, function(sheet) {
+                try {
+                    look(sheet.cssRules);
+                } catch (e) {
+                    // A style sheet from another site can\'t be read.
+                }
+            });
+            return margin;
+        })()');
+        if ($found !== $margin) {
+            $found = $found === '' ? 'no @page rule with a margin' : "\"$found\"";
+            throw new ExpectationException("Expected the printed page margin to be \"$margin\", found $found.",
+                $this->getSession());
+        }
+    }
+
+    /**
      * Checks that every visible element matching a selector is at least so many pixels tall: a tap target check.
      * An inline element that wraps is checked line by line.
      *
