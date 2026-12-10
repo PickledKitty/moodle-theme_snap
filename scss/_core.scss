@@ -1038,6 +1038,28 @@ select,
     text-align: center;
 }
 
+// Column headings in Moodle's sortable tables (core_table\flexible_table: assignment submissions, participants, quiz
+// results...). The sort links and the hide/show column buttons are at least 24px tall, and the buttons 24px wide, so they
+// are big enough to tap (WCAG 2.5.8); the text keeps its size.
+th a[data-sortby] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+}
+
+th a[data-action="hide"],
+th a[data-action="show"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+
+    .icon {
+        margin: 0;
+    }
+}
+
 // Moodle's two rows of 13 letters don't fit on phones, or in the grader report's and assignment's Filter by name
 // dropdown once the letters are this wide, and wrap unevenly (a lone M or Z). There the letters run on as one grid,
 // 9 to a row (A-I, J-R, S-Z), which fits at 320px, with All on its own row above.
