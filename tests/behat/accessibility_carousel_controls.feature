@@ -13,17 +13,18 @@
 # You should have received a copy of the GNU General Public License
 # along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Tests for the front page carousel's slide buttons: small dots, but big enough to tap.
+# Tests for the front page carousel's controls: small slide dots, but big enough to tap; the bar sits across the
+# slide's bottom edge, inside the carousel.
 #
 # @package    theme_snap
 # @copyright  2026 PickledKitty
 # @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
 @theme @theme_snap @theme_snap_ax
-Feature: The front page carousel's slide buttons are big enough to tap
-  In order to pick a slide on a phone
+Feature: The front page carousel's controls are easy to reach
+  In order to pause the carousel or pick a slide, on a phone too
   As a user
-  I need each slide button to be at least 24 pixels square
+  I need slide buttons at least 24 pixels square, and controls that don't cover the slide's text or the page below
 
   Background:
     Given the following config values are set as admin:
@@ -44,6 +45,19 @@ Feature: The front page carousel's slide buttons are big enough to tap
     Then the "width" style of "#snap-site-carousel .carousel-indicators button:not(.active)" should be "24px"
     And the "height" style of "#snap-site-carousel .carousel-indicators button:not(.active)" should be "24px"
     And the "#snap-site-carousel .carousel-controls-capsule" "css_element" should meet accessibility standards
+
+    Examples:
+      | size    |
+      | 640x900 |
+      | large   |
+
+  @javascript @accessibility
+  Scenario Outline: The controls sit across the slide's bottom edge, inside the carousel, at <size>
+    Given I change window size to "<size>"
+    When I log in as "admin"
+    And I am on site homepage
+    Then the middle of "#snap-site-carousel .carousel-controls-capsule" should be level with the bottom of "#snap-carousel-container .carousel-item.active"
+    And "#snap-site-carousel .carousel-controls-capsule" should end above the bottom of "#snap-site-carousel"
 
     Examples:
       | size    |

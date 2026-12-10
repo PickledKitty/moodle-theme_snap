@@ -2476,4 +2476,64 @@ JS;
                 $this->getSession());
         }
     }
+
+    /**
+     * The top and bottom, in pixels, of the first element each CSS selector matches.
+     *
+     * @param string[] $selectors CSS selectors
+     * @return array[] [top, bottom] for each selector
+     * @throws ExpectationException
+     */
+    protected function vertical_edges(array $selectors): array {
+        $result = $this->getSession()->evaluateScript('(function(selectors) {
+            return selectors.map(function(selector) {
+                var element = document.querySelector(selector);
+                if (!element) {
+                    return null;
+                }
+                var rect = element.getBoundingClientRect();
+                return [rect.top, rect.bottom];
+            });
+        })(' . json_encode($selectors) . ')');
+        foreach ($selectors as $i => $selector) {
+            if (empty($result[$i])) {
+                throw new ExpectationException("Nothing matches \"$selector\".", $this->getSession());
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * Checks that an element's middle is level with another's bottom edge (to the pixel): it sits across that edge,
+     * half on and half off.
+     *
+     * @Then /^the middle of "(?P<selector_string>(?:[^"]|\\")*)" should be level with the bottom of "(?P<edge_string>(?:[^"]|\\")*)"$/
+     * @param string $selector a CSS selector for the element
+     * @param string $edgeselector a CSS selector for the element whose bottom edge it sits across
+     * @throws ExpectationException
+     */
+    public function the_middle_of_should_be_level_with_the_bottom_of(string $selector, string $edgeselector): void {
+        [[$top, $bottom], [, $edge]] = $this->vertical_edges([$selector, $edgeselector]);
+        $middle = ($top + $bottom) / 2;
+        if (abs($middle - $edge) > 1) {
+            throw new ExpectationException("The middle of \"$selector\" is at {$middle}px, not at the bottom of " .
+                "\"$edgeselector\" ({$edge}px).", $this->getSession());
+        }
+    }
+
+    /**
+     * Checks that an element ends at or above another's bottom edge.
+     *
+     * @Then /^"(?P<selector_string>(?:[^"]|\\")*)" should end above the bottom of "(?P<edge_string>(?:[^"]|\\")*)"$/
+     * @param string $selector a CSS selector for the element
+     * @param string $edgeselector a CSS selector for the element it should end inside
+     * @throws ExpectationException
+     */
+    public function should_end_above_the_bottom_of(string $selector, string $edgeselector): void {
+        [[, $bottom], [, $edge]] = $this->vertical_edges([$selector, $edgeselector]);
+        if ($bottom > $edge) {
+            throw new ExpectationException("\"$selector\" ends at {$bottom}px, below the bottom of " .
+                "\"$edgeselector\" ({$edge}px).", $this->getSession());
+        }
+    }
 }

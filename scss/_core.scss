@@ -2704,11 +2704,20 @@ body.path-course #moodle-page #page-header {
         }
     }
 
+    // The controls sit across the slide's bottom edge, half on it and half below, on the right so they don't
+    // cover the slide's text. The carousel's bottom padding is the space below: at least half the bar's height
+    // plus a small gap, so they don't cover what comes after the carousel either. Halfway down a short slide
+    // (a banner image for small screens) they stay inside the carousel.
+    &:has(.carousel-controls-capsule:not(.carouselhidecontrols)) {
+        padding-bottom: calc(.35em + max(.8rem, 12px) + .5rem);
+    }
+
     .carousel-controls-capsule {
         position: absolute;
         z-index: 2;
         right: 4%;
-        bottom: 2.5em;
+        bottom: 0;
+        transform: translateY(calc(-1 * (.35em + max(.8rem, 12px) + .5rem) + 50%));
         display: flex;
         align-items: center;
         gap: .3em;
