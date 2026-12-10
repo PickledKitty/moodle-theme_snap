@@ -14,7 +14,7 @@
 # along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 #
 # Tests for the front page carousel's controls: small slide dots, but big enough to tap; the bar sits across the
-# slide's bottom edge, inside the carousel.
+# slide's bottom edge, inside the carousel; the previous and next arrows stay white in dark mode.
 #
 # @package    theme_snap
 # @copyright  2026 PickledKitty
@@ -63,3 +63,23 @@ Feature: The front page carousel's controls are easy to reach
       | size    |
       | 640x900 |
       | large   |
+
+  @javascript @accessibility
+  Scenario Outline: The previous and next arrows stay white on the black bar in <mode> mode
+    Given the following config values are set as admin:
+      | enablecolourmodes | 1 | theme_boost |
+    And the following "user preferences" exist:
+      | user  | preference             | value  |
+      | admin | theme_boost_colourmode | <mode> |
+    When I log in as "admin"
+    And I am on site homepage
+    Then the "data-bs-theme" attribute of "html" "css_element" should contain "<mode>"
+    And the "filter" style of "#snap-site-carousel .carousel-control-prev" should be "none"
+    And the "filter" style of "#snap-site-carousel .carousel-control-next" should be "none"
+    And the "color" style of "#snap-site-carousel .carousel-control-prev" should be "rgb(255, 255, 255)"
+    And the "#snap-site-carousel .carousel-controls-capsule" "css_element" should meet accessibility standards
+
+    Examples:
+      | mode  |
+      | light |
+      | dark  |

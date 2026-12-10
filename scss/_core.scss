@@ -2744,6 +2744,9 @@ body.path-course #moodle-page #page-header {
             background-color: transparent;
             color: white;
             opacity: 1;
+            // Bootstrap's dark mode inverts the previous/next icons (--bs-carousel-control-icon-filter), which would
+            // make them black on the black bar.
+            filter: none;
             font-size: .9rem;
             line-height: 1;
 
