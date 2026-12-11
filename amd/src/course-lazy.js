@@ -175,10 +175,23 @@ define(
                 mod = urlParams[1] || null;
 
             let sectionID = '';
-            // Let Core handle some Modules behavior.
-            if (hashSection.startsWith('#h5pbook') || hashSection.startsWith('#module-')) {
+            // Moodle comes back to #module-[cmid] after an activity's settings are saved. Snap shows one section at a
+            // time, so open the activity's section. The course contents' search list links each activity as
+            // #section-[section id]&module-[cmid]: a section id there, not a number.
+            if (hashSection.startsWith('#module-')) {
+                const cmid = parseInt(hashSection.slice('#module-'.length));
+                const link = cmid ? document.querySelector('#toc-searchables li[data-id="' + cmid + '"] a') : null;
+                const target = link ? (link.getAttribute('href') || '').split('&') : [];
+                const idmatch = target.length === 2 ? target[0].match(/^#section-(\d+)$/) : null;
+                if (idmatch) {
+                    sectionID = idmatch[1];
+                    mod = target[1];
+                }
+            }
+            if (sectionID === '' && (hashSection.startsWith('#h5pbook') || hashSection.startsWith('#module-'))) {
+                // Let Core handle some Modules behavior.
                 return;
-            } else if (hashSection.startsWith('#section-')) {
+            } else if (sectionID === '' && hashSection.startsWith('#section-')) {
                 // Get the sectionID either by id from the section num, or from the hashSection.
                 const sectionNum = parseInt(hashSection.match(/\d+/)[0]);
                 const sectionIdByNum = self.courseConfig.sectionidsbynumber?.[sectionNum];
