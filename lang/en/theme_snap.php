@@ -24,6 +24,8 @@
 
 $string['aboutcourse'] = 'About this Course';
 $string['activity'] = 'Activity';
+$string['activitynavnext'] = 'Next activity';
+$string['activitynavprev'] = 'Previous activity';
 $string['action:changeassetvisibility'] = 'change asset visibility';
 $string['action:duplicateasset'] = 'duplicate asset';
 $string['action:changesectionvisibility'] = 'change section visibility';
@@ -537,6 +539,10 @@ $string['refreshdeadlinestask'] = 'Refresh deadlines cached data. This should be
 $string['resetdeadlinesquerycounttask'] = 'Reset deadlines query count';
 $string['refreshdeadlinestaskoff'] = 'Didn\'t look for data to populate. Please turn on the setting "Refresh deadlines using scheduled task" in Snap Feeds settings to allow this task to populate deadlines cached data.';
 $string['activityrestriction'] = 'Activity restriction';
+$string['resourcenavnext'] = 'Next resource';
+$string['resourcenavnexta'] = 'Next resource: {$a}';
+$string['resourcenavprev'] = 'Previous resource';
+$string['resourcenavpreva'] = 'Previous resource: {$a}';
 $string['hideandshowactioncb'] = 'Hide and show activity checkbox action';
 $string['retryfeed'] = 'This feed is currently unavailable, please check back later. Feed: {$a}';
 $string['loadingfeed'] = 'Loading...may take time';

@@ -3046,10 +3046,52 @@ HTML;
             $nextmod = $mods[$modids[$position + 1]];
         }
 
-        // No Jump to menu: the course index on activity pages does that job.
-        $activitynav = new \core_course\output\activity_navigation($prevmod, $nextmod);
-        $renderer = $this->page->get_renderer('core', 'course');
-        return $renderer->render($activitynav);
+        // No Jump to menu: the course index on activity pages does that job. Each link shows the activity's icon and
+        // says "Previous activity" or "Next activity", so it isn't taken for paging within the activity.
+        $data = [
+            'prev' => $prevmod ? $this->activity_navigation_link($prevmod, 'prev') : null,
+            'next' => $nextmod ? $this->activity_navigation_link($nextmod, 'next') : null,
+        ];
+        return $this->render_from_template('core_course/activity_navigation', $data);
+    }
+
+    /**
+     * Template context for one link of the activity navigation.
+     *
+     * @param \cm_info $mod the activity linked to
+     * @param string $direction prev or next
+     * @return array
+     */
+    protected function activity_navigation_link(\cm_info $mod, string $direction): array {
+        $name = $mod->get_formatted_name();
+        if (!$mod->visible) {
+            $name .= ' ' . get_string('hiddenwithbrackets');
+        }
+        $iconurl = $mod->get_icon_url();
+        // Books, folders, IMS content packages, pages, files and URLs are resources, not activities.
+        $isresource = plugin_supports('mod', $mod->modname, FEATURE_MOD_ARCHETYPE, MOD_ARCHETYPE_OTHER)
+            === MOD_ARCHETYPE_RESOURCE;
+        if ($isresource) {
+            $caption = get_string('resourcenav' . $direction, 'theme_snap');
+            $label = get_string('resourcenav' . $direction . 'a', 'theme_snap', $name);
+        } else {
+            $caption = get_string('activitynav' . $direction, 'theme_snap');
+            $label = get_string('activitynavigation:' . $direction . 'a', 'course', $name);
+        }
+        return [
+            'url' => (new \moodle_url($mod->url, ['forceview' => 1]))->out(false),
+            'id' => $direction . '-activity-link',
+            'name' => $name,
+            // Previous activity: {name}, or Previous resource: {name}. Holds the visible caption and name, in that order.
+            'label' => $label,
+            'caption' => $caption,
+            'arrow' => $direction === 'prev' ? $this->larrow() : $this->rarrow(),
+            'icon' => $iconurl->out(false),
+            'iconclass' => $iconurl->get_param('filtericon') ? '' : 'nofilter',
+            'purpose' => plugin_supports('mod', $mod->modname, FEATURE_MOD_PURPOSE, MOD_PURPOSE_OTHER),
+            'branded' => component_callback('mod_' . $mod->modname, 'is_branded', [], false),
+            'modname' => $mod->modname,
+        ];
     }
 
 }

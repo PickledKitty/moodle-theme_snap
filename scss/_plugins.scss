@@ -1110,6 +1110,32 @@ body.path-grade-grading {
         }
     }
 
+    // Previous and next chapter stay Moodle's round buttons at the sides on narrow screens, not stretched across the
+    // page like the filter bars' buttons (tertiary navigation, _core.scss).
+    @include media-breakpoint-down(md) {
+        #mod_book-chaptersnavigation .tertiary-navigation > .d-flex {
+            gap: 0;
+            margin-bottom: 0;
+
+            > .navitem {
+                flex: none;
+                margin-bottom: -52px;
+            }
+
+            > .navitem > .btn {
+                width: 45px;
+            }
+        }
+    }
+
+    // The round buttons hang below the chapter (Moodle's book styles, up to 768px), so the previous and next activity
+    // links start below them at the end of the page.
+    @media (max-width: 768px) {
+        .activity-navigation {
+            margin-top: 4rem;
+        }
+    }
+
     @include media-breakpoint-up(md) {
         .tag_list.book-tags {
             margin: 0 1em;
@@ -1141,12 +1167,6 @@ body.path-grade-grading {
     @include media-breakpoint-down(lg) {
         .book_toc_numbered {
             font-size: 0.8rem;
-        }
-    }
-
-    @include media-breakpoint-down(sm) {
-        .activity-navigation {
-            display: none;
         }
     }
 }

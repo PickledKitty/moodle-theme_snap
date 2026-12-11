@@ -18,48 +18,70 @@
     @template core_course/activity_navigation
 
     Displays the activity navigation: links to the previous and next activities. Snap leaves out
-    core's Jump to menu, as the course index on activity pages does that job.
+    core's Jump to menu, as the course index on activity pages does that job. Each link says
+    "Previous activity" or "Next activity" ("resource" for books, pages, files and the like) above
+    the icon and name, so it isn't taken for paging within the activity.
 
     Context variables required for this template:
-    * prevlink Object - The action link data for the previous activity link. Corresponds with the core/action_link context.
-    * nextlink Object - The action link data for the next activity link. Corresponds with the core/action_link context.
+    * prev Object - The previous activity, if any: url, id, name, label (the accessible name and hover text, which
+      holds the caption and name), caption, arrow, icon, iconclass, purpose, branded, modname.
+    * next Object - The next activity, if any, with the same fields.
 
     Example context (json):
     {
-        "prevlink": {
-            "disabled": false,
+        "prev": {
             "url": "#",
-            "id": "test-id-1",
-            "classes": "btn btn-link",
-            "attributes": [
-                {
-                    "name": "title",
-                    "value": "Activity A"
-                }
-            ],
-            "text": "◄ Activity A"
+            "id": "prev-activity-link",
+            "name": "Activity A",
+            "label": "Previous activity: Activity A",
+            "caption": "Previous activity",
+            "arrow": "&#x25C4;",
+            "icon": "../../../pix/help.svg",
+            "iconclass": "",
+            "purpose": "content",
+            "branded": false,
+            "modname": "page"
         },
-        "nextlink": {
-            "disabled": false,
+        "next": {
             "url": "#",
-            "id": "test-id-2",
-            "classes": "btn btn-link",
-            "attributes": [
-                {
-                    "name": "title",
-                    "value": "Activity C"
-                }
-            ],
-            "text": "Activity C ►"
+            "id": "next-activity-link",
+            "name": "Activity C",
+            "label": "Next activity: Activity C",
+            "caption": "Next activity",
+            "arrow": "&#x25BA;",
+            "icon": "../../../pix/help.svg",
+            "iconclass": "",
+            "purpose": "assessment",
+            "branded": false,
+            "modname": "quiz"
         }
     }
 }}
-
 <nav class="activity-navigation" aria-label="{{#str}}activitynavigation, course{{/str}}">
     <div>
-        {{#prevlink}}{{> core/action_link }}{{/prevlink}}
+        {{#prev}}
+        <a href="{{{url}}}" id="{{id}}" class="btn btn-link snap-activity-nav-link" aria-label="{{label}}" title="{{label}}">
+            <span class="snap-activity-nav-caption">{{{arrow}}} {{caption}}</span>
+            <span class="snap-activity-nav-name">
+                <span class="activityiconcontainer {{purpose}} {{modname}}icon {{#branded}}isbranded{{/branded}} snap-activity-nav-icon">
+                    <img src="{{{icon}}}" class="activityicon {{iconclass}}" alt="">
+                </span>
+                <span class="snap-activity-nav-text">{{{name}}}</span>
+            </span>
+        </a>
+        {{/prev}}
     </div>
     <div>
-        {{#nextlink}}{{> core/action_link }}{{/nextlink}}
+        {{#next}}
+        <a href="{{{url}}}" id="{{id}}" class="btn btn-link snap-activity-nav-link" aria-label="{{label}}" title="{{label}}">
+            <span class="snap-activity-nav-caption">{{caption}} {{{arrow}}}</span>
+            <span class="snap-activity-nav-name">
+                <span class="activityiconcontainer {{purpose}} {{modname}}icon {{#branded}}isbranded{{/branded}} snap-activity-nav-icon">
+                    <img src="{{{icon}}}" class="activityicon {{iconclass}}" alt="">
+                </span>
+                <span class="snap-activity-nav-text">{{{name}}}</span>
+            </span>
+        </a>
+        {{/next}}
     </div>
 </nav>
