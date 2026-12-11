@@ -1302,6 +1302,18 @@ body.snap-blocks-drawer-empty .blocks-drawer-button {
             }
         }
     }
+
+    // Question pages: the answers and Submit have no label, so Moodle's form leaves the label column empty (or with
+    // only an empty .form-label-addon) and they sat right of a blank quarter of the page, away from the question.
+    // Without a label (a <label>, or a <p> for a group) the column goes and the answers line up with the question.
+    #region-main .mform .fitem.row > .col-md-3:not(:has(label, p)) {
+        display: none !important; // stylelint-disable-line declaration-no-important
+    }
+
+    #region-main .mform .fitem.row > .col-md-3:not(:has(label, p)) + .col-md-9 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
 }
 
 /**
