@@ -739,6 +739,48 @@ table img:not(.activityicon) {
     .form-check {
         display: block;
     }
+
+    // Select all says "All" on phones (the checkbox is still named "Select all"), so the footer fits on one row.
+    .snap-selectall-short {
+        display: none;
+    }
+
+    // Below 768px the footer runs to the sidebar strip, where the strip's round Menu button (.snap-sidebar-menu-trigger)
+    // stands 20px out over the page. Boost pins the close button to the right end there (position: absolute), and as
+    // this box is static it went to the very end of the footer, under that button. It goes back in the row, and the
+    // content stops 28px short of the strip (px-3 included): the same 8px gap before the button as on wider screens.
+    @include media-breakpoint-down(md) {
+        margin-right: calc(28px - #{$spacer});
+
+        .bulkcancel {
+            position: static;
+        }
+
+        .bulkcancel .btn {
+            padding-inline: 0.25rem;
+        }
+    }
+
+    // Phones: the short Select all label and narrower action buttons (icons only below 768px), so everything fits on
+    // one row at 320px and the close button no longer lands on Move and Delete. Each button stays at least 24px wide.
+    @include media-breakpoint-down(sm) {
+        .snap-selectall-full {
+            @include visually-hidden;
+        }
+
+        .snap-selectall-short {
+            display: inline;
+        }
+
+        .actions [data-for="bulkaction"] {
+            padding-inline: 0.25rem;
+            min-width: 24px;
+
+            .bulkaction-icon {
+                padding-left: 0 !important; // stylelint-disable-line declaration-no-important
+            }
+        }
+    }
 }
 .sticky-footer-content #fitem_id_submitbutton [data-fieldtype="submit"] {
     width: 100%;

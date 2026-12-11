@@ -1189,7 +1189,8 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
     .form-check-input,
     input[type="checkbox"]:not(.mds-switch-input):not(.js-snap-asset-move):not(.visually-hidden),
     input[type="radio"]:not(.visually-hidden),
-    .btn-icon {
+    .btn-icon,
+    .sticky-footer-content.bulkactions .btn {
         &:focus-visible {
             outline: 3px solid $brand-primary;
             outline-offset: 2px;

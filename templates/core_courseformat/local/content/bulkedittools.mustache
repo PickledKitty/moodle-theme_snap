@@ -18,7 +18,8 @@
     @template core_courseformat/local/content/bulkedittools
 
     Override the course/format/templates/local/content/bulkedittools.mustache
-    Snap Added an ID and a validation so bulk actions works when changing between sections.
+    Snap Added an ID and a validation so bulk actions works when changing between sections, and a short "All" label
+    for Select all on phones.
 
     Displays the bulk actions button in the page header.
 
@@ -47,8 +48,11 @@
 
         <div class="form-check">
             <input type="checkbox" class="form-check-input" id="selectall-{{uniqid}}" data-for="selectall" disabled>
+            {{! Snap change: on phones the label shows "All" so the footer fits on one row; the checkbox is still named
+                "Select all", which includes the visible word. }}
             <label class="form-check-label" for="selectall-{{uniqid}}">
-                {{#str}} selectall {{/str}}
+                <span class="snap-selectall-full">{{#str}} selectall {{/str}}</span>
+                <span class="snap-selectall-short" aria-hidden="true">{{#str}} all {{/str}}</span>
             </label>
         </div>
         <div class="mx-auto" data-for="bulktools">

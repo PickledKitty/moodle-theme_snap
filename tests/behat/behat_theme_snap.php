@@ -2538,6 +2538,39 @@ JS;
     }
 
     /**
+     * Checks that an element ends at least so many pixels to the left of where another starts: they don't overlap,
+     * with a gap between them.
+     *
+     * @Then /^"(?P<selector_string>(?:[^"]|\\")*)" should end at least (?P<gap_number>\d+) pixels left of "(?P<other_string>(?:[^"]|\\")*)"$/
+     * @param string $selector a CSS selector for the element on the left
+     * @param int $gap the smallest gap allowed, in CSS pixels
+     * @param string $otherselector a CSS selector for the element on the right
+     * @throws ExpectationException
+     */
+    public function should_end_at_least_pixels_left_of(string $selector, int $gap, string $otherselector): void {
+        $edges = $this->getSession()->evaluateScript('(function(selectors) {
+            return selectors.map(function(selector) {
+                var element = document.querySelector(selector);
+                if (!element) {
+                    return null;
+                }
+                var rect = element.getBoundingClientRect();
+                return [rect.left, rect.right];
+            });
+        })(' . json_encode([$selector, $otherselector]) . ')');
+        foreach ([$selector, $otherselector] as $i => $sel) {
+            if (empty($edges[$i])) {
+                throw new ExpectationException("Nothing matches \"$sel\".", $this->getSession());
+            }
+        }
+        $actual = $edges[1][0] - $edges[0][1];
+        if ($actual < $gap) {
+            throw new ExpectationException("\"$selector\" ends {$actual}px before \"$otherselector\" starts, " .
+                "not at least {$gap}px.", $this->getSession());
+        }
+    }
+
+    /**
      * Checks the page margin for printing, as the browser reads it from the page's @page rules (Behat can't print).
      * The last @page rule with a margin wins, as in the browser.
      *
