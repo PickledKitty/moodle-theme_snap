@@ -93,6 +93,6 @@ Feature: The previous and next activity links say they go to another activity or
     Then "#prev-activity-link" "css_element" should be visible
     And I should see "Previous resource" in the "#prev-activity-link" "css_element"
     And the "aria-label" attribute of "#prev-activity-link" "css_element" should contain "Previous resource: Page 1"
-    And the "width" style of "#mod_book-chaptersnavigation .btn-next" should be "45px"
-    And "#mod_book-chaptersnavigation .btn-next" should be above ".activity-navigation"
+    And the "width" style of ".snap-book-chapternav-end .btn-next" should be "45px"
+    And ".snap-book-chapternav-end .btn-next" should be above ".activity-navigation"
     And the ".activity-navigation" "css_element" should meet accessibility standards

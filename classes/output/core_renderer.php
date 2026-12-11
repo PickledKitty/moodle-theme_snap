@@ -2970,9 +2970,48 @@ HTML;
      * order in which activities/subsections were originally created and is not updated when
      * a subsection is later moved/re-ordered, which caused stale navigation order (INT-22204).
      *
+     * On a book's pages on narrow screens, the previous and next chapter buttons come first: see
+     * book_chapter_navigation().
+     *
      * @return string the navigation HTML.
      */
     public function activity_navigation() {
+        return $this->book_chapter_navigation() . $this->activity_navigation_links();
+    }
+
+    /**
+     * A book's previous and next chapter buttons, again, after the chapter. On narrow screens Moodle pins them over
+     * the chapter, where they hid its text; Snap shows this copy instead, below the text and in the same place in the
+     * keyboard order, and hides Moodle's (_plugins.scss). Wider screens keep Moodle's, beside the chapter.
+     *
+     * @return string the buttons' HTML, or '' on other pages.
+     */
+    protected function book_chapter_navigation(): string {
+        global $CFG, $DB;
+        if ($this->page->pagetype !== 'mod-book-view' || !$this->page->cm || $this->page->cm->modname !== 'book') {
+            return '';
+        }
+        $chapterid = (int) $this->page->url->get_param('chapterid');
+        if (!$chapterid) {
+            return '';
+        }
+        require_once($CFG->dirroot . '/mod/book/locallib.php');
+        $book = $DB->get_record('book', ['id' => $this->page->cm->instance], '*', MUST_EXIST);
+        $chapters = book_preload_chapters($book);
+        if (empty($chapters[$chapterid])) {
+            return '';
+        }
+        $menu = new \mod_book\output\main_action_menu($this->page->cm->id, $chapters, $chapters[$chapterid]);
+        $html = $this->page->get_renderer('mod_book')->render($menu);
+        return \html_writer::div($html, 'snap-book-chapternav-end');
+    }
+
+    /**
+     * The previous and next activity links.
+     *
+     * @return string the links' HTML.
+     */
+    protected function activity_navigation_links(): string {
         // First we should check if we want to add navigation.
         $context = $this->page->context;
         if (

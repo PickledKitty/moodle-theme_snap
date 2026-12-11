@@ -1110,29 +1110,42 @@ body.path-grade-grading {
         }
     }
 
-    // Previous and next chapter stay Moodle's round buttons at the sides on narrow screens, not stretched across the
-    // page like the filter bars' buttons (tertiary navigation, _core.scss).
-    @include media-breakpoint-down(md) {
-        #mod_book-chaptersnavigation .tertiary-navigation > .d-flex {
-            gap: 0;
-            margin-bottom: 0;
-
-            > .navitem {
-                flex: none;
-                margin-bottom: -52px;
-            }
-
-            > .navitem > .btn {
-                width: 45px;
-            }
-        }
+    // Previous and next chapter on narrow screens (Moodle's book styles, up to 768px): Moodle pins its buttons over the
+    // chapter, where they hid the text, so Snap shows its copy after the chapter instead (core_renderer
+    // book_chapter_navigation()): round buttons at either side, above the previous and next activity links.
+    .snap-book-chapternav-end {
+        display: none;
     }
 
-    // The round buttons hang below the chapter (Moodle's book styles, up to 768px), so the previous and next activity
-    // links start below them at the end of the page.
     @media (max-width: 768px) {
-        .activity-navigation {
-            margin-top: 4rem;
+        #mod_book-chaptersnavigation {
+            display: none;
+        }
+
+        .snap-book-chapternav-end {
+            display: block;
+            margin-top: 1rem;
+            padding: 0 4%;
+
+            .tertiary-navigation {
+                padding: 0;
+            }
+
+            .tertiary-navigation > .d-flex {
+                gap: 1rem;
+                margin-bottom: 0;
+
+                > .navitem {
+                    flex: none;
+                    margin-bottom: 0;
+                }
+
+                // Not stretched across the page like the filter bars' buttons (tertiary navigation, _core.scss).
+                > .navitem > .btn {
+                    width: 45px;
+                    opacity: 1;
+                }
+            }
         }
     }
 
