@@ -71,3 +71,20 @@ Feature: Lesson answers line up with the question
     Then I should see "Name the colour of grass."
     And the "display" style of "#region-main .mform .fitem.row:has(input[name='answer']) > .col-md-3" should not be "none"
     And the "#region-main .mform" "css_element" should meet accessibility standards
+
+  @javascript @accessibility
+  Scenario: True/false answers sit one above the other, not side by side
+    Given the following "activities" exist:
+      | activity | course | name        |
+      | lesson   | C1     | True lesson |
+    And the following "mod_lesson > pages" exist:
+      | lesson      | qtype     | title         | content                   |
+      | True lesson | truefalse | True question | Paper is made from trees. |
+    And the following "mod_lesson > answers" exist:
+      | page          | answer | response | jumpto    | score |
+      | True question | True   | Right    | Next page | 1     |
+      | True question | False  | Wrong    | This page | 0     |
+    When I am on the "True lesson" "lesson activity" page logged in as "student1"
+    Then I should see "Paper is made from trees."
+    And ".answeroptiongroup label.form-check-inline:nth-of-type(1)" should be above ".answeroptiongroup label.form-check-inline:nth-of-type(2)"
+    And the "#region-main .mform" "css_element" should meet accessibility standards

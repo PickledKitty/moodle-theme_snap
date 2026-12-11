@@ -1281,25 +1281,17 @@ body.snap-blocks-drawer-empty .blocks-drawer-button {
     display: none;
 }
 
-/* Radio button and checkbox inputs. */
 #page-mod-lesson-view.path-mod-lesson {
-    .answeroptiongroup,
-    .answeroption {
+    // True/false (and other grouped) answers: one per line, as far apart as multiple choice answers (each its own
+    // form row, 1rem apart), instead of side by side with a few pixels between them. !important over the wrapper's
+    // align-items-center utility, which is.
+    .answeroptiongroup .felement .d-flex.flex-wrap {
+        flex-direction: column;
+        align-items: flex-start !important; // stylelint-disable-line declaration-no-important
+        row-gap: 1rem;
 
-        input[type="radio"],
-        input[type="checkbox"] {
-
-            + label {
-                padding-left: 1.5em;
-            }
-        }
-
-        /* Put options on seperate lines. */
-        .fgroup > span {
-            display: table; // SHAME - hack for lessons css/html display of radio buttons.
-            label p {
-                display: inline; // SHAME - fix for p tag in each label.
-            }
+        > .form-check-inline {
+            margin-right: 0;
         }
     }
 
