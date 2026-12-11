@@ -57,7 +57,7 @@ Feature: Display of blocks in quiz activities with snap theme
     When I am on the "Quiz 1" "mod_quiz > View" page logged in as "student"
     And I follow "Review"
     Then I should see "25.00 out of 100.00"
-    And I click on the block drawer toggle
+    # Beside the questions on wide screens, not in the block drawer.
     And I should see "Quiz navigation" in the "#mod_quiz_navblock" "css_element"
 
   @javascript
