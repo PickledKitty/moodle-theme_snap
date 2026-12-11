@@ -91,10 +91,8 @@ echo $OUTPUT->course_content_footer();
 require __DIR__.'/blocks_drawer.php';
 echo $OUTPUT->snap_feeds_side_menu();
 
-// Call listeners for Section actions from Core.
-if (!$this->page->user_is_editing()) {
-    $PAGE->requires->js_call_amd('core_course/actions', 'initCoursePage', array($COURSE->format));
-}
+// No core_course/actions here: with editing off there are no activity or section edit menus for it to handle, and in
+// edit mode core loads it itself for course formats that need it. Loading it logged a deprecation message.
 echo '</div> <!-- close section -->';
 echo '</div> <!-- close row -->';
 echo '</div> <!-- close course wrapper -->';

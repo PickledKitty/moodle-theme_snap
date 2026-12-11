@@ -13,7 +13,8 @@
 # You should have received a copy of the GNU General Public License
 # along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Tests for the course page's JavaScript: filters get the content of a page resource opened with Read more.
+# Tests for the course page's JavaScript: filters get the content of a page resource opened with Read more, and the
+# deprecated core_course/actions module isn't loaded when editing is off.
 #
 # @package    theme_snap
 # @copyright  2026 PickledKitty
@@ -21,9 +22,9 @@
 
 @theme @theme_snap
 Feature: The course page's JavaScript uses Moodle's current modules
-  In order to have filters work on content that loads into the course page
+  In order to have filters work on content that loads into the course page, without deprecation warnings
   As a user
-  I need Snap to tell filters about the loaded content
+  I need Snap to tell filters about the loaded content and not to load deprecated modules
 
   Background:
     Given the following "courses" exist:
@@ -51,3 +52,8 @@ Feature: The course page's JavaScript uses Moodle's current modules
     And I wait until "#pagemod-content-container" "css_element" is visible
     Then I should see "page content1"
     And filters should have been told about ".pagemod-content"
+
+  @javascript
+  Scenario: With editing off, the course page doesn't load core_course/actions
+    When I am on the "C1" "Course" page logged in as "teacher1"
+    Then the "core_course/actions" JavaScript module should not be loaded
