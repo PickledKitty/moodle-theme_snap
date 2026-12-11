@@ -2538,6 +2538,61 @@ JS;
     }
 
     /**
+     * Starts recording the nodes that filters are told about (core_filters/events' filterContentUpdated), for
+     * "filters should have been told about".
+     *
+     * @When /^I start watching for filter content updates$/
+     */
+    public function i_start_watching_for_filter_content_updates(): void {
+        $this->getSession()->executeScript('(function() {
+            window.snapFilterNodes = [];
+            document.addEventListener("core_filters/contentUpdated", function(e) {
+                Array.prototype.push.apply(window.snapFilterNodes, Array.from(e.detail.nodes || []));
+            });
+        })()');
+    }
+
+    /**
+     * Checks that filters were told about an element matching a selector since "I start watching for filter content
+     * updates", so filters that work in the browser (MathJax, media players...) process its content.
+     *
+     * @Then /^filters should have been told about "(?P<selector_string>(?:[^"]|\\")*)"$/
+     * @param string $selector a CSS selector for the element
+     * @throws ExpectationException
+     */
+    public function filters_should_have_been_told_about(string $selector): void {
+        $result = $this->getSession()->evaluateScript('(function(selector) {
+            var nodes = window.snapFilterNodes || [];
+            var found = nodes.some(function(node) {
+                return node instanceof Element && node.matches(selector);
+            });
+            return found ? "" : JSON.stringify(nodes.slice(0, 20).map(function(node) {
+                return node instanceof Element ? node.tagName.toLowerCase() + "." + node.className : String(node);
+            }));
+        })(' . json_encode($selector) . ')');
+        if ($result !== '') {
+            throw new ExpectationException("Filters weren't told about \"$selector\". They were told about: $result",
+                $this->getSession());
+        }
+    }
+
+    /**
+     * Checks that a JavaScript (AMD) module hasn't been loaded on the page.
+     *
+     * @Then /^the "(?P<module_string>(?:[^"]|\\")*)" JavaScript module should not be loaded$/
+     * @param string $module the module's name, e.g. core_course/actions
+     * @throws ExpectationException
+     */
+    public function the_javascript_module_should_not_be_loaded(string $module): void {
+        $loaded = $this->getSession()->evaluateScript('(function(module) {
+            return !!(window.require && window.require.defined && window.require.defined(module));
+        })(' . json_encode($module) . ')');
+        if ($loaded) {
+            throw new ExpectationException("The \"$module\" JavaScript module was loaded.", $this->getSession());
+        }
+    }
+
+    /**
      * Checks that an element ends at least so many pixels to the left of where another starts: they don't overlap,
      * with a gap between them.
      *

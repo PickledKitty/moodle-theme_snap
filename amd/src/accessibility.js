@@ -24,9 +24,9 @@
 /**
  * JS code to assign attributes and expected behavior for elements in the Dom regarding accessibility.
  */
-define(['jquery', 'core/str', 'core/event', 'core_form/events', 'bootstrap/util/sanitizer', 'bootstrap',
+define(['jquery', 'core/str', 'core_form/events', 'bootstrap/util/sanitizer', 'bootstrap',
         'core/moremenu', 'core/log', 'core_filters/events'],
-    function($, str, Event, FormEvents, {DefaultAllowlist}, {Popover}, coreMoreMenu, log, FilterEvents) {
+    function($, str, FormEvents, {DefaultAllowlist}, {Popover}, coreMoreMenu, log, FilterEvents) {
         return {
             snapAxInit: function(localJouleGrader, allyReport, blockReports, localCatalogue) {
                 /**

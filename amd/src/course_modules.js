@@ -30,9 +30,9 @@ define(
         'theme_snap/util',
         'theme_snap/ajax_notification',
         'core/str',
-        'core/event'
+        'core_filters/events'
     ],
-    function($, ajax, util, ajaxNotify, str, Event) {
+    function($, ajax, util, ajaxNotify, str, FilterEvents) {
 
         /**
          * Reveal page module content.
@@ -113,7 +113,10 @@ define(
                                         pageModContent.data('content-loaded', 1);
                                         pageMod.find('.contentafterlink .ajaxstatus').remove();
                                         revealPageMod(pageMod);
-                                        Event.notifyFilterContentUpdated('.pagemod-content');
+                                        // Filters that work in the browser (MathJax, media players...) get the
+                                        // loaded content. It takes elements: a selector string was read as a list
+                                        // of its characters.
+                                        FilterEvents.notifyFilterContentUpdated(pageModContent);
                                     }
                                 });
                             }
