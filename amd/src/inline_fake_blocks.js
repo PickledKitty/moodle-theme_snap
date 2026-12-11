@@ -70,6 +70,9 @@ export const init = () => {
     document.addEventListener(Drawers.eventTypes.drawerShow, e => {
         if (e.target === drawer && unwanted()) {
             e.preventDefault();
+            // Boost's openDrawer() has already marked itself pending and returns without finishing when the show is
+            // cancelled, which left Behat waiting on every quiz attempt page. Finish it for Boost.
+            M.util.js_complete('theme_boost/drawers:open');
         }
     });
     document.addEventListener(Drawers.eventTypes.drawerHidden, e => {
