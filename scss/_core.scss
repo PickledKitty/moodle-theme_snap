@@ -6225,6 +6225,12 @@ table th img.iconhelp {
 }
 
 // Scrolling gradebook fixes
+// Moodle pins the heading and overall average rows with z-index 4, which put them over the bar pinned to the bottom
+// of the window (z-index 3: paging, here) wherever they reached it. They now stack within the report.
+.path-grade-report-grader .gradeparent {
+    isolation: isolate;
+}
+
 .path-grade-report-grader .gradeparent .heading.floating {
     border-top: 1px solid #ddd;
 }
