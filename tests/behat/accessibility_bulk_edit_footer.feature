@@ -70,7 +70,7 @@ Feature: The bulk editing footer fits beside the sidebar on small screens
     And the "sticky-footer" "region" should meet accessibility standards
 
   @javascript @accessibility
-  Scenario: The footer's buttons show a solid brand-colour ring with keyboard focus
+  Scenario: The footer's buttons show a solid white ring with keyboard focus, on the footer's brand colour
     Given I am on the "C1" "Course" page logged in as "teacher1"
     And I switch edit mode in Snap
     And I click on "Bulk actions" "button"
@@ -80,4 +80,4 @@ Feature: The bulk editing footer fits beside the sidebar on small screens
     Then the focused element is "[data-for='bulkcancel']" "css_element"
     And the "outline-style" style of "[data-for='bulkcancel']" should be "solid"
     And the "outline-width" style of "[data-for='bulkcancel']" should be "3px"
-    And the "outline-color" style of "[data-for='bulkcancel']" should be "rgb(130, 0, 158)"
+    And the "outline-color" style of "[data-for='bulkcancel']" should be "rgb(255, 255, 255)"

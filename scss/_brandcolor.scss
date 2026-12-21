@@ -1419,6 +1419,146 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
             background-color: rgba($brand-primary, 0.3);
         }
     }
+
+    // Bars pinned to the bottom of the window stand out from the page in the brand colour, in both colour modes:
+    // Moodle's sticky footer (bulk editing, long forms' Save buttons, paging on assignment submissions and the grader
+    // report, gradebook setup) and the previous and next activity bar (_course.scss; on phones too, unpinned). Text,
+    // links, icons and focus rings in the colour that reads on it: white, or black on a light brand colour. Brand
+    // text on the bars' white buttons goes through --snap-bar-brand, as dark mode lightens brand-coloured text
+    // (theme_snap_add_dark_brand_colors()) and that text is still on white.
+    $snap-bar-text: color-contrast($brand-primary);
+
+    #sticky-footer.stickyfooter {
+        --snap-bar-brand: #{$brand-primary};
+        color: $snap-bar-text;
+        background-color: $brand-primary !important; // stylelint-disable-line declaration-no-important
+        border-top-color: transparent !important; // stylelint-disable-line declaration-no-important
+        // (Over Boost's bg-white and border-top, which are !important. A transparent border shows the bar's colour:
+        // a brand-coloured one would be lightened in dark mode.)
+
+        label,
+        .form-label,
+        .btn-link,
+        a:not(.btn):not(.page-link):not(.dropdown-item) {
+            color: $snap-bar-text;
+        }
+
+        // Bulk editing: Select all, the actions, the count and the close button.
+        .sticky-footer-content.bulkactions {
+            &,
+            span,
+            i,
+            label,
+            .btn,
+            .icon {
+                color: $snap-bar-text;
+            }
+
+            [data-for="bulkaction"]:not(.disabled):not(:disabled):hover {
+                background-color: rgba($snap-bar-text, 0.15);
+            }
+        }
+
+        // A ring round checkboxes, as their brand fill when ticked is the bar's colour.
+        .form-check-input,
+        input[type="checkbox"] {
+            border-color: $snap-bar-text;
+        }
+
+        // Filled buttons (Save) the other way round: the bar's text colour with brand text.
+        .btn.btn-primary,
+        .button-group > button.default {
+            color: var(--snap-bar-brand);
+            background-color: $snap-bar-text;
+            border-color: $snap-bar-text;
+
+            &:hover,
+            &:active,
+            &.active {
+                color: var(--snap-bar-brand);
+                background-color: rgba($snap-bar-text, 0.85);
+                border-color: rgba($snap-bar-text, 0.85);
+            }
+
+            &:focus-visible:not(:hover):not(:active) {
+                color: var(--snap-bar-brand);
+                background-color: $snap-bar-text;
+                border-color: $snap-bar-text;
+            }
+        }
+
+        // Outline buttons (Cancel): outlined in the bar's text colour, filled with it on hover.
+        .btn.btn-secondary,
+        .btn.btn-outline-primary,
+        .btn.btn-outline-secondary,
+        .btn.btn-default {
+            color: $snap-bar-text;
+            background: transparent;
+            border-color: $snap-bar-text;
+
+            &:hover:not(:disabled),
+            &:active:not(:disabled),
+            &.active:not(:disabled) {
+                color: var(--snap-bar-brand);
+                background-color: $snap-bar-text;
+                border-color: $snap-bar-text;
+            }
+
+            &:focus-visible:not(:hover):not(:active):not(.active) {
+                color: $snap-bar-text;
+                background: transparent;
+                border-color: $snap-bar-text;
+            }
+        }
+
+        // Page numbers stay white boxes; the current page keeps its brand fill, ringed so it shows on the bar.
+        .page-item.active .page-link {
+            border-color: $snap-bar-text;
+        }
+
+        a,
+        button,
+        input,
+        select,
+        .btn {
+            &:focus-visible {
+                outline: 3px solid $snap-bar-text;
+                outline-offset: 2px;
+                box-shadow: none;
+            }
+        }
+    }
+
+    // Previous and next activity: a band in the brand colour at every width, pinned or not (_course.scss).
+    .activity-navigation {
+        color: $snap-bar-text;
+        background-color: $brand-primary;
+
+        .snap-activity-nav-link,
+        .snap-activity-nav-caption {
+            color: $snap-bar-text;
+        }
+
+        .snap-activity-nav-link:focus-visible {
+            outline: 3px solid $snap-bar-text;
+            outline-offset: 2px;
+            box-shadow: none;
+        }
+
+        // The activities' icons in the bar's text colour, as their purpose colours don't show on it. Branded icons
+        // keep their own colours, on a round backing.
+        .snap-activity-nav-link .snap-activity-nav-icon:not(.isbranded) img.activityicon:not(.nofilter) {
+            @include recolor-icon($snap-bar-text, 1);
+            @include dark-mode {
+                @include recolor-icon($snap-bar-text, 1);
+            }
+        }
+
+        .snap-activity-nav-link .snap-activity-nav-icon.isbranded img.activityicon {
+            border-radius: 50%;
+            background-color: $snap-bar-text;
+        }
+    }
     // Adjust color of bulk checkbox.
     &.bulkenabled .activity-item .bulkselect,
     &.bulkenabled .bulkactions {

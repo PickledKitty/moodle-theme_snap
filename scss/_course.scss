@@ -1174,7 +1174,7 @@ body.format-singleactivity {
     justify-content: space-between;
     gap: 1rem;
     margin-top: 1rem;
-    padding: 0 4%;
+    padding: .5rem 4%; // A band in the brand colour (_brandcolor.scss), so it stands apart from the activity.
 
     // Equal halves, so a long name on one side doesn't squeeze the other.
     > div {
@@ -1243,15 +1243,6 @@ body.format-singleactivity {
         align-items: center;
         min-height: $stickyfooter-height;
         font-size: calc(#{$font-size-base} * 1.1);
-        background-color: $body-bg;
-        border-top: 1px solid $border-color;
-    }
-}
-
-[data-bs-theme="dark"] {
-    // Previous and next activity.
-    .activity-navigation {
-        background-color: var(--bs-body-bg);
     }
 }
 
@@ -1260,6 +1251,11 @@ body.format-singleactivity {
     html:has(.activity-navigation) {
         scroll-padding-bottom: calc(#{$stickyfooter-height} + 1rem);
     }
+}
+
+// The bar sits straight on the page footer, with no strip of page between them. Not where the bar is hidden (below).
+body:not(#page-mod-quiz-attempt):not(:has(#sticky-footer)):has(.activity-navigation) > #moodle-footer {
+    margin-top: 0;
 }
 
 #page-mod-quiz-attempt .activity-navigation {
@@ -3430,11 +3426,12 @@ form.togglecompletion {
     .editing .actions {
         background-color: rgba(var(--bs-body-bg-rgb), 0.95);
     }
+}
 
-    // Except the bulk editing footer's buttons, which sit on the footer's own colour, as they do in light mode.
-    .editing .bulkactions .actions {
-        background-color: transparent;
-    }
+// Except the bulk editing footer's buttons, which sit on the footer's own colour (the brand colour: _brandcolor.scss).
+.editing .bulkactions .actions,
+[data-bs-theme="dark"] .editing .bulkactions .actions {
+    background-color: transparent;
 }
 /* remove bg colour for actions when menu shown */
 .action-menu-shown .actions {

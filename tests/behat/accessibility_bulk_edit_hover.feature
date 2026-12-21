@@ -13,8 +13,8 @@
 # You should have received a copy of the GNU General Public License
 # along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Tests for the bulk editing footer's buttons: a tint of the brand colour behind the button under the mouse, in light
-# and dark mode, only when the button can be used.
+# Tests for the bulk editing footer's buttons: a light tint behind the button under the mouse, on the footer's brand
+# colour, in light and dark mode, only when the button can be used.
 #
 # @package    theme_snap
 # @copyright  2026 PickledKitty
@@ -60,6 +60,6 @@ Feature: The bulk editing footer's buttons show which one is under the mouse
     And the "sticky-footer" "region" should meet accessibility standards
 
     Examples:
-      | mode  | tint                    |
-      | light | rgba(130, 0, 158, 0.1)  |
-      | dark  | rgba(130, 0, 158, 0.3)  |
+      | mode  | tint                      |
+      | light | rgba(255, 255, 255, 0.15) |
+      | dark  | rgba(255, 255, 255, 0.15) |
