@@ -2008,6 +2008,32 @@ JS;
     }
 
     /**
+     * Checks that an element's top and bottom are within another element's box, not overflowing it.
+     *
+     * @Then /^the top and bottom of "(?P<element_string>(?:[^"]|\\")*)" should be inside "(?P<container_string>(?:[^"]|\\")*)"$/
+     * @param string $element CSS selector of the element to check
+     * @param string $container CSS selector of the box it should be in
+     * @throws Exception
+     */
+    public function the_top_and_bottom_of_element_should_be_inside($element, $container) {
+        $result = $this->getSession()->evaluateScript('(function() {
+            var el = document.querySelector(' . json_encode($element) . ');
+            var box = document.querySelector(' . json_encode($container) . ');
+            if (!el || !box) {
+                return "not found";
+            }
+            var e = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+            if (Math.round(e.top) >= Math.round(b.top) && Math.round(e.bottom) <= Math.round(b.bottom)) {
+                return "";
+            }
+            return Math.round(e.top) + "-" + Math.round(e.bottom) + " in " + Math.round(b.top) + "-" + Math.round(b.bottom);
+        })()');
+        if ($result !== '') {
+            throw new Exception("\"$element\" is not inside \"$container\": $result.");
+        }
+    }
+
+    /**
      * Navigate to an activity view page without waiting for pending JS.
      *
      * Activities like LTI configured to open in a new window execute window.open() on page load,

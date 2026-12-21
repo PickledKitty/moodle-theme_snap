@@ -153,6 +153,22 @@ define(['jquery', 'core/log', 'core/aria', 'theme_snap/headroom', 'theme_snap/ut
         updateGraderHeadersTop();
 
         /**
+         * Keep --snap-sticky-footer-height at the sticky footer's real height, which grows where its buttons wrap
+         * onto more rows (_core.scss), so what Moodle keeps clear of the bar goes by that.
+         */
+        const trackStickyFooterHeight = function() {
+            const footer = document.getElementById('sticky-footer');
+            if (!footer || typeof ResizeObserver === 'undefined') {
+                return;
+            }
+            new ResizeObserver(() => {
+                document.body.style.setProperty('--snap-sticky-footer-height', footer.offsetHeight + 'px');
+            }).observe(footer);
+        };
+
+        trackStickyFooterHeight();
+
+        /**
          * Move PHP errors into header
          *
          * @author Guy Thomas

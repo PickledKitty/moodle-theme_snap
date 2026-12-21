@@ -814,6 +814,18 @@ table img:not(.activityicon) {
     margin-left: 30%;
 }
 
+// The bar grows to fit its buttons where they wrap onto more rows (a form's three Save buttons on phones), rather than
+// cutting them off at the bottom of the window. snap.js measures it into --snap-sticky-footer-height, so what Moodle
+// keeps clear of the bar (the end of the page, the floating buttons) goes by its real height.
+#sticky-footer .sticky-footer-content-wrapper {
+    height: auto;
+    min-height: $stickyfooter-height;
+}
+
+body.hasstickyfooter:has(#sticky-footer) {
+    --sticky-footer-total-height: var(--snap-sticky-footer-height, #{$stickyfooter-height});
+}
+
 // Sticky footers (Previous/Next on activity pages, Save buttons on long forms, bulk actions and
 // more) scroll with the page in short windows, which includes zooming in, so they don't cover
 // the content.
