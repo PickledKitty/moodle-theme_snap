@@ -721,6 +721,32 @@
     }
 }
 
+// Rubric lines: a frame round the rubric and one thin line between neighbours. Boost borders every part of a plain
+// table (theme_boost moodle/undo.scss), the rubric's own styles add more, and the rubric is laid out with flex
+// boxes, so none of them collapse into one: they doubled and tripled into lines 3 to 10px thick. Boost's own
+// selector, inside the rubric, so it outranks Boost's.
+.gradingform_rubric table.criteria:not(.table):not(.ygtvtable):not(.table-reboot):not(.yui3-datatable-table) {
+    // The frame is an outline on the table, drawn over its edges: Chrome places a flex table's body and rows a pixel
+    // left of the table, which clips that pixel, so a border on any of them shows on one side only.
+    outline: 1px solid var(--bs-border-color);
+    outline-offset: -1px;
+
+    tbody,
+    tr,
+    td {
+        border: 0;
+    }
+
+    .criterion + .criterion {
+        border-top: 1px solid var(--bs-border-color);
+    }
+
+    .criterion > td + td,
+    .levels td + td {
+        border-left: 1px solid var(--bs-border-color);
+    }
+}
+
 /**
  * Rubrics, in the grader and the rubric editor.
  * Columns are sized by how many levels there are and how wordy the text is, so level text doesn't

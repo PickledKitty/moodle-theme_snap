@@ -1,0 +1,76 @@
+# This file is part of Moodle - http://moodle.org/
+#
+# Moodle is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# Moodle is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+#
+# Tests that a rubric is drawn with one thin line between its parts.
+#
+# @package    theme_snap
+# @copyright  2026 PickledKitty
+# @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+@theme @theme_snap @theme_snap_ax @gradingform @gradingform_rubric
+Feature: A rubric has one thin line between its parts
+  In order to read a rubric easily
+  As a teacher or student
+  I need its criteria and levels separated by single thin lines, not doubled ones
+
+  Background:
+    Given the following "courses" exist:
+      | fullname | shortname | category | format |
+      | Course 1 | C1        | 0        | topics |
+    And the following "users" exist:
+      | username | firstname | lastname | email                |
+      | teacher1 | Teacher   | One      | teacher1@example.com |
+    And the following "course enrolments" exist:
+      | user     | course | role           |
+      | teacher1 | C1     | editingteacher |
+    And the following "activities" exist:
+      | activity | name         | course | section | idnumber |
+      | assign   | Assignment 1 | C1     | 1       | assign1  |
+    And I am on the "Assignment 1" "assign activity editing" page logged in as teacher1
+    And I set the following fields to these values:
+      | Grading method | Rubric |
+    And I press "Save and return to course"
+    # Core's "advanced grading definition page" step starts by clicking the activity on the course page.
+    And I am on the "Assignment 1" "assign activity" page
+    And I navigate to "Advanced grading" in current page administration
+    And I click on "Define new grading form from scratch" "link"
+    And I set the following fields to these values:
+      | Name | Essay rubric |
+    And I define the following rubric:
+      | Argument | Unclear      | 1 | Some points made | 5 | Well supported | 10 |
+      | Evidence | None given   | 1 | Some evidence    | 5 | Strong         | 10 |
+      | Writing  | Hard to read | 1 | Mostly clear     | 5 | Polished       | 10 |
+    And I press "Save rubric and make it ready"
+
+  # Boost borders every part of a plain table, and the rubric is laid out with flex boxes, so the borders of
+  # neighbouring parts used to sit side by side instead of collapsing into one line.
+  @javascript @accessibility
+  Scenario: The rubric's criteria and levels are separated by single 1px lines
+    Given I am on the "Assignment 1" "assign activity" page
+    And I navigate to "Advanced grading" in current page administration
+    Then I should see "Ready for use"
+    # The frame.
+    And the "outline-width" style of ".gradingform_rubric table.criteria" should be "1px"
+    # Between the description and the levels: the levels' line only.
+    And the "border-right-width" style of ".gradingform_rubric .criterion > td.description" should be "0px"
+    And the "border-left-width" style of ".gradingform_rubric .criterion > td.levels" should be "1px"
+    # Between two levels: the second level's line only.
+    And the "border-right-width" style of ".gradingform_rubric .levels td.level" should be "0px"
+    And the "border-left-width" style of ".gradingform_rubric .levels td.level + td.level" should be "1px"
+    # Between two criteria: the second criterion's line only.
+    And the "border-bottom-width" style of ".gradingform_rubric .criterion > td.description" should be "0px"
+    And the "border-top-width" style of ".gradingform_rubric .criterion + .criterion" should be "1px"
+    And the "border-top-width" style of ".gradingform_rubric .criterion + .criterion > td.description" should be "0px"
+    And the ".gradingform_rubric" "css_element" should meet accessibility standards
