@@ -162,11 +162,32 @@ define(['jquery', 'core/log', 'core/aria', 'theme_snap/headroom', 'theme_snap/ut
                 return;
             }
             new ResizeObserver(() => {
-                document.body.style.setProperty('--snap-sticky-footer-height', footer.offsetHeight + 'px');
+                document.documentElement.style.setProperty('--snap-sticky-footer-height', footer.offsetHeight + 'px');
             }).observe(footer);
         };
 
         trackStickyFooterHeight();
+
+        /**
+         * Admin category pages (admin/category.php) and the new settings page after an upgrade
+         * (admin/upgradesettings.php) build their Save button in the page's own PHP, at the end of a long form. Move it
+         * into Moodle's sticky footer, inside the form, as the settings pages have it (core_admin/settings), so it's
+         * pinned to the bottom of the window.
+         */
+        const pinAdminSaveButton = function() {
+            const buttons = document.querySelector('.path-admin form#adminsettings .form-buttons');
+            if (!buttons || document.getElementById('sticky-footer')) {
+                return;
+            }
+            templates.renderForPromise('core/sticky_footer', {}).then(({html, js}) => {
+                templates.appendNodeContents(buttons.closest('form'), html, js);
+                document.querySelector('#sticky-footer .sticky-footer-content').append(buttons);
+                trackStickyFooterHeight();
+                return null;
+            }).catch(log.error);
+        };
+
+        pinAdminSaveButton();
 
         /**
          * Move PHP errors into header
