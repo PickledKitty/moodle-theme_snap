@@ -258,6 +258,26 @@ Feature: Correct functionality of enrolled courses and available courses in the 
       | 1200x900 | light |
       | 1400x900 | dark  |
 
+  # Hover opens a tile's details over its image, which is a link to the course. A click on the details opens the course
+  # too, so the whole tile acts as a link for the mouse.
+  @javascript
+  Scenario: A click anywhere on a course tile's details opens the course
+    Given the following "courses" exist:
+      | fullname  | shortname | startdate  | enddate    | summary                  |
+      | Year tile | YT        | 1767225600 | 1782864000 | A course with a summary. |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | student1 | YT     | student |
+    And the following config values are set as admin:
+      | frontpageloggedin | 5 |
+    And I change window size to "large"
+    And I log in as "student1"
+    And I visit "/?redirect=0"
+    When I hover ".snap-fp-tile" "css_element"
+    And I click on ".snap-fp-tile .snap-fp-tile-summary" "css_element"
+    Then "body.path-course-view" "css_element" should exist
+    And I should see "Year tile" in the "h1" "css_element"
+
   @javascript
   Scenario: A merged course's name shows without its repeats, and teachers' names in normal case
     Given the following "users" exist:

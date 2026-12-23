@@ -20,7 +20,7 @@
  * copy had focus, focus goes to the next tile's star in Favourites, or to the Favourites tab.
  *
  * A tile's details open on hover, when View course has focus (CSS), or with its Details button. Escape closes them,
- * and keeps hover from opening them again until the pointer leaves the tile.
+ * and keeps hover from opening them again until the pointer leaves the tile. A click on them opens the course.
  *
  * @module     theme_snap/fp_tiles
  * @copyright  2026 PickledKitty
@@ -225,6 +225,32 @@ const toggleFavourite = async(root, button) => {
 };
 
 /**
+ * A click on a tile's details anywhere but a link or button opens the course, as a click on the image does while
+ * they're closed. Hover opens them over the image, so without this only View course would open the course with a
+ * mouse. Ctrl, Cmd, Shift or the middle button open it in a new tab, as on a link. A click that ends a text
+ * selection in them doesn't, so the summary can still be copied. View course stays the one link for the keyboard
+ * and screen readers.
+ *
+ * @param {MouseEvent} e
+ */
+const openFromDetails = e => {
+    const details = e.target.closest('[data-region="details"]');
+    if (!details || e.target.closest('a, button') || e.button > 1) {
+        return;
+    }
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed && details.contains(selection.anchorNode)) {
+        return;
+    }
+    const url = details.querySelector('.snap-fp-tile-link').href;
+    if (e.button === 1 || e.ctrlKey || e.metaKey || e.shiftKey) {
+        window.open(url, '_blank', 'noopener');
+    } else {
+        window.location.assign(url);
+    }
+};
+
+/**
  * Open the tab named in the address (#snap-fp-tab-<id>), and keep the address up to date as tabs are opened, so
  * reloading or coming back keeps the same tab.
  *
@@ -266,6 +292,15 @@ export const init = () => {
             const tile = toggle.closest(SELECTORS.tile);
             tile.classList.remove('snap-fp-tile-dismissed');
             setOpen(tile, toggle.getAttribute('aria-expanded') !== 'true');
+            return;
+        }
+        openFromDetails(e);
+    });
+    // The middle button fires auxclick, not click. Its press would start the browser's autoscroll on some systems.
+    root.addEventListener('auxclick', openFromDetails);
+    root.addEventListener('mousedown', e => {
+        if (e.button === 1 && e.target.closest('[data-region="details"]') && !e.target.closest('a, button')) {
+            e.preventDefault();
         }
     });
     // Escape works wherever focus is, since a hovered tile may not have it.

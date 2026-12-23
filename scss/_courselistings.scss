@@ -517,6 +517,8 @@ body#page-course-index-category #moodle-page #page-header.snap-category-header.s
         overflow-y: auto;
         font-size: 0.8rem;
         background-color: rgba(0, 0, 0, 0.88);
+        // A click on them opens the course (fp_tiles.js).
+        cursor: pointer;
         // Below the band, behind the progress and out of the tile.
         transform: translateY(100%);
         transition: transform 0.35s ease-in-out;
