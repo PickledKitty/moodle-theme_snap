@@ -753,6 +753,24 @@ body.snap-resource-card.format-topics {
     border-radius: 0.5rem;
 }
 
+// An activity's dates (Opened, Due): side by side when they fit, each on its own line when they don't, rather than
+// Boost's two columns that don't wrap until 768px and ran under the sidebar strip at tablet widths. A date wraps
+// only when it's wider than the whole space, then as ordinary text, under its label rather than in a column beside it.
+.theme-snap.path-mod .activity-dates {
+    display: flex;
+    flex-wrap: wrap;
+
+    .date-item {
+        display: block;
+        white-space: normal;
+    }
+
+    // The space after the label in the markup now shows, so no margin as well.
+    .date-item-label {
+        margin-right: 0;
+    }
+}
+
 #page-mod-quiz-view.pagelayout-secure #page.container{
     padding-left: 15px;
 }
