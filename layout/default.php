@@ -113,6 +113,14 @@ if ($headingacross) {
     echo $snapsecondarynavigation();
     echo html_writer::end_div();
 }
+
+// Pages with a column beside the content (theme_snap/inline_fake_blocks) put the content and the column in one box
+// that ends above the previous and next activity bar. The column stays in view as you scroll (position: sticky) only
+// as far as the end of its box, so it stops above the bar instead of sliding over it.
+$contentcolumns = $OUTPUT->has_inline_fake_blocks();
+if ($contentcolumns) {
+    echo html_writer::start_div('snap-content-columns');
+}
 ?>
 <div id="region-main-box">
 <section id="region-main">
@@ -238,6 +246,9 @@ if (stripos($PAGE->bodyclasses, 'format-singleactivity') !== false ) {
 <?php
 
 require __DIR__.'/blocks_drawer.php';
+if ($contentcolumns) {
+    echo html_writer::end_div();
+}
 echo $OUTPUT->snap_feeds_side_menu();
 // Previous and next activity across the page, below any column beside the content.
 echo $OUTPUT->activity_navigation();

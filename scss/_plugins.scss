@@ -1270,6 +1270,12 @@ body.path-grade-grading {
     padding: 0 4%;
 }
 
+// The content and the column beside it (layout/default.php). It holds both floats, so the column, which stays in view
+// as you scroll, stops at its end rather than sliding over the previous and next activity bar after it.
+.snap-content-columns {
+    display: flow-root;
+}
+
 // The book contents and lesson menu, moved beside the content on wide screens by theme_snap/inline_fake_blocks.
 // On narrow screens they stay in the blocks drawer.
 #page-mod-book-view,

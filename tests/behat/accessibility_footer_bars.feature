@@ -134,3 +134,14 @@ Feature: The bars pinned to the bottom of the window stand out in the brand colo
     And there should be at most 1 pixels between the bottom of ".activity-navigation" and the top of "#moodle-footer"
     And there should be at least 24 pixels between the bottom of "#snap-inline-fake-blocks" and the top of ".activity-navigation"
     And the "body" "css_element" should meet accessibility standards
+
+  # The book's contents stay in view beside the chapter as you scroll, but stop above the bar rather than sliding
+  # over it at the end of the page.
+  @javascript @accessibility
+  Scenario: Scrolled to the end of a book in a short window, the book's contents stop above the bar
+    Given I change window size to "1400x500"
+    And I am on the "Book 1" "book activity" page logged in as "teacher1"
+    And "#snap-inline-fake-blocks .block" "css_element" should be visible
+    When I scroll to the bottom
+    Then there should be at least 24 pixels between the bottom of "#snap-inline-fake-blocks" and the top of ".activity-navigation"
+    And the "body" "css_element" should meet accessibility standards
