@@ -219,8 +219,10 @@ Feature: Correct functionality of enrolled courses and available courses in the 
     And I press the right key
     And the focused element is "#snap-fp-tab-field-dev" "css_element"
     And I should see "Dev tile" in the "#snap-fp-tiles-field-dev" "css_element"
-    # The Details button opens the details; Escape closes them and leaves focus on it.
-    And I click on "Details: Dev tile" "button"
+    # The Details button opens the details from the keyboard; Escape closes them and leaves focus on it. (A mouse on
+    # the tile has opened them already, and then Details closes them.)
+    And I set the focus on the "Details: Dev tile" "button"
+    And I press the enter key
     And the "aria-expanded" attribute of "#snap-fp-tiles-field-dev [data-action='details']" "css_element" should contain "true"
     And "View Course: Dev tile" "link" should be visible
     And I press the escape key
@@ -246,7 +248,8 @@ Feature: Correct functionality of enrolled courses and available courses in the 
     Then ".snap-fp-tile" "css_element" should exist
     And the element "#frontpage-course-list" should fit its width
     And the "#frontpage-course-list" "css_element" should meet accessibility standards
-    And I click on "Details: Year tile" "button"
+    And I set the focus on the "Details: Year tile" "button"
+    And I press the enter key
     And the "#frontpage-course-list" "css_element" should meet accessibility standards
 
     Examples:
@@ -278,6 +281,34 @@ Feature: Correct functionality of enrolled courses and available courses in the 
     Then "body.path-course-view" "css_element" should exist
     And I should see "Year tile" in the "h1" "css_element"
 
+  # Details opened by hover close with the Details button too, and stay closed while the pointer is on the tile.
+  @javascript
+  Scenario: The Details button closes details that hover opened
+    Given the following "courses" exist:
+      | fullname  | shortname | startdate  | enddate    | summary                  |
+      | Year tile | YT        | 1767225600 | 1782864000 | A course with a summary. |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | student1 | YT     | student |
+    And the following config values are set as admin:
+      | frontpageloggedin | 5 |
+    And I change window size to "large"
+    And I log in as "student1"
+    And I visit "/?redirect=0"
+    # Open, the details cover the black band with the name; closed, they're below it, behind the progress.
+    # Details' chevron points down (turned) while they're up, up (not turned) while they're down.
+    When I hover ".snap-fp-tile" "css_element"
+    Then the top and bottom of ".snap-fp-tile-band" should be inside ".snap-fp-tile-details"
+    And the "transform" style of ".snap-fp-tile-toggle .icon" should not be "none"
+    And I click on "Details: Year tile" "button"
+    And there should be at least 0 pixels between the bottom of ".snap-fp-tile-band" and the top of ".snap-fp-tile-details"
+    And the "aria-expanded" attribute of "Details: Year tile" "button" should contain "false"
+    And the "transform" style of ".snap-fp-tile-toggle .icon" should be "none"
+    And I click on "Details: Year tile" "button"
+    And the top and bottom of ".snap-fp-tile-band" should be inside ".snap-fp-tile-details"
+    And the "aria-expanded" attribute of "Details: Year tile" "button" should contain "true"
+    And the "transform" style of ".snap-fp-tile-toggle .icon" should not be "none"
+
   @javascript
   Scenario: A merged course's name shows without its repeats, and teachers' names in normal case
     Given the following "users" exist:
@@ -298,7 +329,8 @@ Feature: Correct functionality of enrolled courses and available courses in the 
     When I visit "/?redirect=0#snap-fp-tab-y2026"
     Then I should see "Unit Alpha / Unit Beta" in the "#snap-fp-tiles-y2026 .snap-fp-tile-title" "css_element"
     And I should not see "Unit Alpha / Unit Beta / Unit Alpha" in the "#snap-fp-tiles-y2026" "css_element"
-    And I click on "Details: Unit Alpha / Unit Beta" "button"
+    And I set the focus on the "Details: Unit Alpha / Unit Beta" "button"
+    And I press the enter key
     And I should see "Teachers: John O'Brien-Smith" in the "#snap-fp-tiles-y2026" "css_element"
     And I am on "Unit Alpha / Unit Beta / Unit Alpha / unit beta" course homepage
     And I should see "Unit Alpha / Unit Beta" in the "#page-title h1" "css_element"

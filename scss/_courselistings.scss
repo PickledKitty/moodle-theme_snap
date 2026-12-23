@@ -541,6 +541,19 @@ body#page-course-index-category #moodle-page #page-header.snap-category-header.s
         transform: none;
     }
 
+    // Details' chevron points down whenever the details are up, whatever opened them.
+    @media (hover: hover) {
+        &:hover:not(.snap-fp-tile-dismissed) .snap-fp-tile-toggle .icon {
+            transform: rotate(180deg);
+        }
+    }
+
+    &.snap-fp-tile-open .snap-fp-tile-toggle .icon,
+    &:has(.snap-fp-tile-link:focus) .snap-fp-tile-toggle .icon,
+    &:has(.snap-fp-tile-details:focus-within) .snap-fp-tile-toggle .icon {
+        transform: rotate(180deg);
+    }
+
     .snap-fp-tile-details:focus-visible {
         outline: 3px solid #fff;
         outline-offset: -3px;
@@ -615,9 +628,6 @@ body#page-course-index-category #moodle-page #page-header.snap-category-header.s
             }
         }
 
-        &[aria-expanded="true"] .icon {
-            transform: rotate(180deg);
-        }
 
         &:hover {
             background-color: rgba(255, 255, 255, 0.15);

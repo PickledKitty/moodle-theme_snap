@@ -20,7 +20,8 @@
  * copy had focus, focus goes to the next tile's star in Favourites, or to the Favourites tab.
  *
  * A tile's details open on hover, when View course has focus (CSS), or with its Details button. Escape closes them,
- * and keeps hover from opening them again until the pointer leaves the tile. A click on them opens the course.
+ * and keeps hover from opening them again until the pointer leaves the tile; so does Details when hover opened them.
+ * A click on them opens the course.
  *
  * @module     theme_snap/fp_tiles
  * @copyright  2026 PickledKitty
@@ -41,6 +42,10 @@ const SELECTORS = {
     favPane: '#snap-fp-tiles-fav',
     favTab: '#snap-fp-tab-fav',
 };
+
+// Hover opens the details only where there's a mouse (the CSS has the same media query): touch screens can leave
+// :hover on the last tile tapped.
+const HOVER = window.matchMedia('(hover: hover)');
 
 /**
  * The tiles' title, for messages.
@@ -290,8 +295,13 @@ export const init = () => {
         const toggle = e.target.closest(SELECTORS.details);
         if (toggle) {
             const tile = toggle.closest(SELECTORS.tile);
-            tile.classList.remove('snap-fp-tile-dismissed');
-            setOpen(tile, toggle.getAttribute('aria-expanded') !== 'true');
+            // With the mouse, details opened by hover close too, as with Escape: hover won't open them again until the
+            // pointer leaves. Not from the keyboard (a click with no detail), wherever the pointer happens to rest.
+            const hovered = e.detail > 0 && HOVER.matches && tile.matches(':hover')
+                && !tile.classList.contains('snap-fp-tile-dismissed');
+            const shown = toggle.getAttribute('aria-expanded') === 'true' || hovered;
+            setOpen(tile, !shown);
+            tile.classList.toggle('snap-fp-tile-dismissed', shown);
             return;
         }
         openFromDetails(e);
