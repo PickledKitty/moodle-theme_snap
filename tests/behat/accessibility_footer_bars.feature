@@ -94,3 +94,28 @@ Feature: The bars pinned to the bottom of the window stand out in the brand colo
     And the "color" style of "#next-activity-link" should be "rgb(255, 255, 255)"
     And the "margin-top" style of "#moodle-footer" should be "0px"
     And the ".activity-navigation" "css_element" should meet accessibility standards
+
+  # The sidebar strip's round Menu button stands out over the right end of the bars. 13px: a keyboard focus ring 5px
+  # out from the control, then at least 8px before the button.
+  @javascript
+  Scenario Outline: The previous and next activity bar's last link stops short of the sidebar's round button at <size>
+    Given I change window size to "<size>"
+    And I am on the "Assignment 1" "assign activity" page logged in as "teacher1"
+    Then "#next-activity-link" should end at least 13 pixels left of ".snap-sidebar-menu-trigger"
+
+    Examples:
+      | size    |
+      | large   |
+      | 500x800 |
+
+  @javascript
+  Scenario Outline: An admin settings page's Save changes button stops short of the sidebar's round button at <size>
+    Given I change window size to "<size>"
+    And I log in as "admin"
+    And I visit "/admin/settings.php?section=loginsettings"
+    Then "#sticky-footer button[type='submit']" should end at least 13 pixels left of ".snap-sidebar-menu-trigger"
+
+    Examples:
+      | size    |
+      | large   |
+      | 500x800 |

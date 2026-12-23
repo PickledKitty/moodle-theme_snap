@@ -745,12 +745,12 @@ table img:not(.activityicon) {
         display: none;
     }
 
-    // Below 768px the footer runs to the sidebar strip, where the strip's round Menu button (.snap-sidebar-menu-trigger)
-    // stands 20px out over the page. Boost pins the close button to the right end there (position: absolute), and as
-    // this box is static it went to the very end of the footer, under that button. It goes back in the row, and the
-    // content stops 28px short of the strip (px-3 included): the same 8px gap before the button as on wider screens.
+    // Below 768px Boost pins the close button to the right end (position: absolute), and as this box is static it
+    // went to the very end of the footer, under the sidebar's round Menu button. It goes back in the row, which stops
+    // short of that button like every bar's (see #sticky-footer .sticky-footer-content below), with no margin of its
+    // own on top, so the row keeps its width.
     @include media-breakpoint-down(md) {
-        margin-right: calc(28px - #{$spacer});
+        margin-right: 0;
 
         .bulkcancel {
             position: static;
@@ -820,6 +820,12 @@ table img:not(.activityicon) {
 #sticky-footer .sticky-footer-content-wrapper {
     height: auto;
     min-height: $stickyfooter-height;
+}
+
+// Its buttons and their keyboard focus rings stop short of the sidebar's round Menu button, which stands out over the
+// bar's right end (_mixins.scss). Over Boost's px-3.
+#sticky-footer .sticky-footer-content {
+    padding-right: $snap-bar-end-clearance !important; // stylelint-disable-line declaration-no-important
 }
 
 body.hasstickyfooter:has(#sticky-footer) {

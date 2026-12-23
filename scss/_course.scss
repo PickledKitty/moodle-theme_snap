@@ -1175,6 +1175,7 @@ body.format-singleactivity {
     gap: 1rem;
     margin-top: 1rem;
     padding: .5rem 4%; // A band in the brand colour (_brandcolor.scss), so it stands apart from the activity.
+    padding-right: max(4%, #{$snap-bar-end-clearance}); // Clear of the sidebar's round Menu button (_mixins.scss).
 
     // Equal halves, so a long name on one side doesn't squeeze the other.
     > div {

@@ -120,7 +120,7 @@ $mobile-sidebar-peek-width: 10px;
     position: absolute;
     bottom: 30px;
     // Larger than the original 24px so it's an easier target to click or tap.
-    left: -20px;
+    left: -$snap-sidebar-trigger-overhang; // Bars at the bottom of the window keep clear of it (_mixins.scss).
     width: 30px;
     height: 30px;
     background-color: #ccc;

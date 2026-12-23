@@ -212,3 +212,9 @@ $snap-dark-success-bg: mix($success, $dark-surface-page, 30%);
 $snap-dark-warning-bg: mix($warning, $dark-surface-page, 12%);
 $snap-dark-danger-bg: mix($danger, $dark-surface-page, 30%);
 $snap-dark-info-bg: mix($info, $dark-surface-page, 25%);
+
+// The sidebar strip's round Menu button (.snap-sidebar-menu-trigger, sidebarmenu.scss) stands this far out over the
+// page, at the bottom right, over the end of any bar pinned to the bottom of the window. Those bars keep their
+// content clear of it: the overhang, a 3px keyboard focus ring 2px out, and an 8px gap.
+$snap-sidebar-trigger-overhang: 20px;
+$snap-bar-end-clearance: $snap-sidebar-trigger-overhang + 5px + 8px;
