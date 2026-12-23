@@ -1255,8 +1255,17 @@ body.format-singleactivity {
 }
 
 // The bar sits straight on the page footer, with no strip of page between them. Not where the bar is hidden (below).
-body:not(#page-mod-quiz-attempt):not(:has(#sticky-footer)):has(.activity-navigation) > #moodle-footer {
-    margin-top: 0;
+// On a short page in a tall window the footer follows the bar and grows to the bottom of the window, rather than the
+// page growing (_core.scss) and leaving a gap between the bar and the footer.
+body:not(#page-mod-quiz-attempt):not(:has(#sticky-footer)):has(.activity-navigation) {
+    > #page {
+        flex-grow: 0;
+    }
+
+    > #moodle-footer {
+        flex-grow: 1;
+        margin-top: 0;
+    }
 }
 
 #page-mod-quiz-attempt .activity-navigation {

@@ -2652,6 +2652,36 @@ JS;
     }
 
     /**
+     * Checks the vertical gap between the bottom of one element and the top of another below it.
+     *
+     * @Then /^there should be (?P<limit_string>at least|at most) (?P<gap_number>\d+) pixels between the bottom of "(?P<selector_string>(?:[^"]|\\")*)" and the top of "(?P<other_string>(?:[^"]|\\")*)"$/
+     * @param string $limit "at least" or "at most"
+     * @param int $gap the gap, in CSS pixels
+     * @param string $selector a CSS selector for the element above
+     * @param string $otherselector a CSS selector for the element below
+     * @throws ExpectationException
+     */
+    public function there_should_be_pixels_between_bottom_and_top(string $limit, int $gap, string $selector,
+            string $otherselector): void {
+        $edges = $this->getSession()->evaluateScript('(function(selectors) {
+            return selectors.map(function(selector) {
+                var element = document.querySelector(selector);
+                return element ? [element.getBoundingClientRect().top, element.getBoundingClientRect().bottom] : null;
+            });
+        })(' . json_encode([$selector, $otherselector]) . ')');
+        foreach ([$selector, $otherselector] as $i => $sel) {
+            if (empty($edges[$i])) {
+                throw new ExpectationException("Nothing matches \"$sel\".", $this->getSession());
+            }
+        }
+        $actual = round($edges[1][0] - $edges[0][1]);
+        if (($limit === 'at least' && $actual < $gap) || ($limit === 'at most' && $actual > $gap)) {
+            throw new ExpectationException("There are {$actual}px between the bottom of \"$selector\" and the top of " .
+                "\"$otherselector\", not $limit {$gap}px.", $this->getSession());
+        }
+    }
+
+    /**
      * Checks the page margin for printing, as the browser reads it from the page's @page rules (Behat can't print).
      * The last @page rule with a margin wins, as in the browser.
      *

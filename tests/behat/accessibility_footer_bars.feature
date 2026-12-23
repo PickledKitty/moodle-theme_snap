@@ -41,6 +41,10 @@ Feature: The bars pinned to the bottom of the window stand out in the brand colo
       | activity | course | name         | idnumber | section |
       | assign   | C1     | Assignment 1 | assign1  | 1       |
       | page     | C1     | Page 1       | page1    | 1       |
+      | book     | C1     | Book 1       | book1    | 1       |
+    And the following "mod_book > chapters" exist:
+      | book  | title       | content           | pagenum | subchapter |
+      | book1 | Chapter one | A short chapter.  | 1       | 0          |
 
   @javascript @accessibility
   Scenario Outline: The previous and next activity bar is in the brand colour, with white links, in <mode> mode
@@ -119,3 +123,14 @@ Feature: The bars pinned to the bottom of the window stand out in the brand colo
       | size    |
       | large   |
       | 500x800 |
+
+  # A short page in a tall window: the page footer follows the bar and fills the rest of the window, with no gap
+  # between them. The book's contents beside the chapter keep some room above the bar.
+  @javascript @accessibility
+  Scenario: On a short activity page the bar sits straight on the page footer, with room above it
+    Given I change window size to "1400x1600"
+    And I am on the "Book 1" "book activity" page logged in as "teacher1"
+    Then "#snap-inline-fake-blocks .block" "css_element" should be visible
+    And there should be at most 1 pixels between the bottom of ".activity-navigation" and the top of "#moodle-footer"
+    And there should be at least 24 pixels between the bottom of "#snap-inline-fake-blocks" and the top of ".activity-navigation"
+    And the "body" "css_element" should meet accessibility standards

@@ -1279,6 +1279,9 @@ body.path-grade-grading {
             float: left;
             width: 25%;
             margin-left: 4%;
+            // Room below it before the previous and next activity bar, which clears it (the bar's own top margin
+            // goes into the clearance).
+            margin-bottom: 2rem;
             position: sticky;
             top: 80px;
         }
@@ -1298,6 +1301,9 @@ body.path-grade-grading {
             float: right;
             width: 22%;
             margin-right: 4%;
+            // Room below it before the previous and next activity bar, which clears it (the bar's own top margin
+            // goes into the clearance).
+            margin-bottom: 2rem;
             position: sticky;
             top: 80px;
         }
