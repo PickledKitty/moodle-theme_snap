@@ -55,7 +55,9 @@ Feature: Display of blocks in book activities with snap theme
     When I am on the course main page for "C1"
 
     When I am on the "Test Book" "book activity" page
-    Then I should see "Test content"
+    # The chapter shows; the book's description doesn't, as it would repeat on every chapter (_plugins.scss).
+    Then I should see "This is First chapter's content"
+    And I should not see "Test content"
     And ".block_book_toc" "css_element" should exist
     And I should see "Table of contents"
 
