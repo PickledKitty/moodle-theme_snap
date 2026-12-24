@@ -13,7 +13,8 @@
 # You should have received a copy of the GNU General Public License
 # along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Tests that a rubric is drawn with one thin line between its parts, and stacks when it is narrow.
+# Tests that a rubric is drawn with one thin line between its parts, stacks when it is narrow, and keeps its columns
+# in line when only some criteria have a remark.
 #
 # @package    theme_snap
 # @copyright  2026 PickledKitty
@@ -32,9 +33,11 @@ Feature: A rubric has one thin line between its parts
     And the following "users" exist:
       | username | firstname | lastname | email                |
       | teacher1 | Teacher   | One      | teacher1@example.com |
+      | student1 | Student   | One      | student1@example.com |
     And the following "course enrolments" exist:
       | user     | course | role           |
       | teacher1 | C1     | editingteacher |
+      | student1 | C1     | student        |
     And the following "activities" exist:
       | activity | name         | course | section | idnumber |
       | assign   | Assignment 1 | C1     | 1       | assign1  |
@@ -89,3 +92,23 @@ Feature: A rubric has one thin line between its parts
     And the "border-top-width" style of ".gradingform_rubric .criterion > td.levels" should be "1px"
     And the "border-right-width" style of ".gradingform_rubric .levels td.level" should be "1px"
     And the ".gradingform_rubric" "css_element" should meet accessibility standards
+
+  # Rows without a remark used to end in a thin empty strip, their levels stretched into the remark's room, so the
+  # level columns didn't line up with the row that had a remark.
+  @javascript @accessibility
+  Scenario: A student's rubric feedback keeps its columns in line when only some criteria have a remark
+    Given I am on the "Assignment 1" "assign activity" page
+    And I click on "Grade" "link" in the ".tertiary-navigation" "css_element"
+    And I grade by filling the rubric with:
+      | Argument | 10 | Clear and well argued. |
+      | Evidence | 5  |                        |
+      | Writing  | 5  |                        |
+    And I set the field "Notify student" to "0"
+    And I press "Save changes"
+    And I log out
+    When I change window size to "large"
+    And I am on the "Assignment 1" "assign activity" page logged in as student1
+    Then I should see "Clear and well argued." in the ".gradingform_rubric.view" "css_element"
+    And the left of ".gradingform_rubric.view .criterion:first-child td.remark" should line up with the left of ".gradingform_rubric.view .criterion:last-child td.remark"
+    And the left of ".gradingform_rubric.view .criterion:first-child .level + .level" should line up with the left of ".gradingform_rubric.view .criterion:last-child .level + .level"
+    And the ".gradingform_rubric.view" "css_element" should meet accessibility standards

@@ -807,6 +807,12 @@ body.path-grade-grading {
                 height: 100%;
             }
 
+            // Every row keeps its remark cell, blank or not, so the columns line up from row to row. With no remarks at
+            // all there's no remark column.
+            &:not(:has(.remark:not(:empty))) .remark {
+                display: none;
+            }
+
             // Wide: one row per criterion. The name and the remark keep their share and only the levels grow into
             // the space left: when everything grew alike, the name and the remark each got more room than all the
             // levels together, and the levels' text wrapped a word or two to a line.
@@ -827,7 +833,7 @@ body.path-grade-grading {
                     &.levels-5 .levels {
                         flex: 1 15%;
                     }
-                    .remark:not(:empty) {
+                    .remark {
                         flex: 0 1 20%;
                     }
                 }
@@ -848,7 +854,7 @@ body.path-grade-grading {
                     &.levels-5 .levels {
                         flex: 1 50%;
                     }
-                    .remark:not(:empty) {
+                    .remark {
                         flex: 0 1 15%;
                     }
                 }
@@ -869,7 +875,7 @@ body.path-grade-grading {
                     &.levels-5 .levels {
                         flex: 1 60%;
                     }
-                    .remark:not(:empty) {
+                    .remark {
                         flex: 0 1 10%;
                     }
                 }

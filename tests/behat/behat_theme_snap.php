@@ -2779,4 +2779,30 @@ JS;
                 "({$othertop}px).", $this->getSession());
         }
     }
+
+    /**
+     * Checks that two elements' left edges line up (to the pixel): they sit in the same column.
+     *
+     * @Then /^the left of "(?P<selector_string>(?:[^"]|\\")*)" should line up with the left of "(?P<other_string>(?:[^"]|\\")*)"$/
+     * @param string $selector a CSS selector for one element
+     * @param string $otherselector a CSS selector for the other
+     * @throws ExpectationException
+     */
+    public function the_left_of_should_line_up_with_the_left_of(string $selector, string $otherselector): void {
+        $lefts = $this->getSession()->evaluateScript('(function(selectors) {
+            return selectors.map(function(selector) {
+                var element = document.querySelector(selector);
+                return element ? element.getBoundingClientRect().left : null;
+            });
+        })(' . json_encode([$selector, $otherselector]) . ')');
+        foreach ([$selector, $otherselector] as $i => $sel) {
+            if ($lefts[$i] === null) {
+                throw new ExpectationException("Nothing matches \"$sel\".", $this->getSession());
+            }
+        }
+        if (abs($lefts[0] - $lefts[1]) > 1) {
+            throw new ExpectationException("The left of \"$selector\" is at {$lefts[0]}px, not in line with the left of " .
+                "\"$otherselector\" ({$lefts[1]}px).", $this->getSession());
+        }
+    }
 }
