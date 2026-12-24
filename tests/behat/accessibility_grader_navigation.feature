@@ -52,3 +52,19 @@ Feature: The grader's top bar
     Then "[data-region='assignment-info'] [role='tooltip']" "css_element" should not exist
     And the "[data-region='assignment-info']" "css_element" should meet accessibility standards
 
+  # Moodle fixed the top bar's height, so at mid widths its contents spilled out of it, and the bottom bar's
+  # buttons wrapped under the panels. The bar now takes the height it needs and the panels sit between the bars.
+  @accessibility
+  Scenario: The top bar holds its contents and the panels sit between the bars
+    Given I change viewport size to "780x700"
+    And I am on the "Final research essay on renewable energy policy" "assign activity" page logged in as teacher1
+    And I click on "Grade" "link" in the ".tertiary-navigation" "css_element"
+    And I wait until "[data-region='user-info'] h4" "css_element" exists
+    Then the top and bottom of "[data-region='user-selector']" should be inside "[data-region='grading-navigation-panel']"
+    And the top and bottom of "[data-region='assignment-info']" should be inside "[data-region='grading-navigation-panel']"
+    And "[data-region='grading-navigation-panel']" should be above "[data-region='grade-panel']"
+    And "[data-region='grade-panel']" should be above "[data-region='grade-actions-panel']"
+    And the element "[data-action='next-user']" should not be covered by "[data-region='input-field']"
+    And I should see "Alexandra-Katharina Montgomery-Wellington" in the "[data-region='user-info']" "css_element"
+    And I should not see "Due date" in the "[data-region='grading-navigation-panel']" "css_element"
+    And the "[data-region='user-info']" "css_element" should meet accessibility standards

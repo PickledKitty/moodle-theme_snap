@@ -1045,20 +1045,6 @@ body.path-grade-grading {
 }
 
 .path-mod-assign {
-    [data-region="user-info"] {
-        h4 {
-            line-height: 1rem;
-        }
-        .img-rounded {
-            height: 40px;
-            border-radius: 100%;
-        }
-    }
-    [data-region="user-selector"] .alignment {
-        [data-region="input-field"] .form-control {
-            max-width: 255px;
-        }
-    }
     #page-content [data-region="grade-panel"] .popout [data-region="popout-button"] img {
         max-width: none;
     }

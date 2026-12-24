@@ -28,6 +28,8 @@ $PAGE->requires->js_amd_inline("require(['theme_boost/loader']);");
 if ($PAGE->pagetype === 'mod-assign-grader') {
     // The PDF editor's drop-down menus work with the keyboard.
     $PAGE->requires->js_call_amd('theme_snap/editpdf_menus', 'init');
+    // The submission and grade panels sit between the top and bottom bars, which grow when their contents wrap.
+    $PAGE->requires->js_call_amd('theme_snap/grader_layout', 'init');
 }
 
 echo $OUTPUT->doctype() ?>

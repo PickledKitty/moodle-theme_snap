@@ -7920,6 +7920,41 @@ span[data-flexitour="container"]:has(> div[data-role="flexitour-step"]) {
     z-index: $mr-nav-zindex + 1;
 }
 
+// A light button on the grader's dark top bar: the course link, and the previous and next student buttons (and on
+// phones the assignment and edit settings links).
+@mixin snap-grader-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 2rem;
+    padding: .125rem .625rem;
+    border: 1px solid $gray-300;
+    border-radius: .375rem;
+    background-color: $gray-100;
+    color: $body-color !important;
+    text-decoration: none;
+    @include dark-mode {
+        border-color: var(--bs-border-color);
+        background-color: var(--bs-body-bg);
+        color: var(--bs-body-color) !important;
+    }
+
+    &::before {
+        color: $gray-700;
+        @include dark-mode {
+            color: var(--bs-secondary-color);
+        }
+    }
+
+    &:hover {
+        background-color: $gray-200;
+        @include dark-mode {
+            background-color: var(--bs-tertiary-bg);
+        }
+    }
+}
+
 // Fix header position in grader view.
 #page-mod-assign-grader.theme-snap {
     // The layout buttons (submission, both, grade): their icons are images in a dark grey, which is too faint on
@@ -7953,12 +7988,16 @@ span[data-flexitour="container"]:has(> div[data-role="flexitour-step"]) {
         margin-right: 0;
     }
 
+    // The top bar is as short as its contents allow, so more of the submission shows. Phones: one full-width column
+    // (course and assignment buttons, the student, then the picker). Tablets: two columns, the links over the
+    // student on the left and the picker on the right. Wider: three columns. Text wraps rather than being cut off.
+    // From 768px wide Moodle fixes the bar's height and places the panels under that; here the bar takes the height
+    // it needs and theme_snap/grader_layout places the panels under it.
     [data-region="grading-navigation-panel"] {
-        @media (min-width: 767px) {
+        @include media-breakpoint-up(md) {
             // Starts at the very top, so no strip of page shows above the bar.
-            height: 8rem;
             top: 0;
-            padding-top: 1rem;
+            height: auto;
         }
 
         // A dark bar sets the navigation apart from the marking area. In dark mode, the colour of raised boxes.
@@ -7973,56 +8012,101 @@ span[data-flexitour="container"]:has(> div[data-role="flexitour-step"]) {
             color: #fff !important;
         }
 
+        a:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+            box-shadow: none;
+        }
+
         .icon {
             color: #fff;
         }
 
+        [data-region="grading-navigation"] {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas: "info" "student" "picker";
+            gap: .75rem;
+            align-items: center;
+            padding: .75rem 1rem;
+            font-size: .875rem;
+            text-align: start;
+
+            @include media-breakpoint-up(md) {
+                grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+                grid-template-areas: "info picker" "student picker";
+                gap: .5rem 1.5rem;
+                padding: .5rem 1rem;
+            }
+
+            @include media-breakpoint-up(lg) {
+                // The student's column as wide as their name or email, so an email isn't broken in two, and the
+                // picker's no wider than it needs, so the links get the rest.
+                grid-template-columns: minmax(0, 1fr) fit-content(22rem) 18rem;
+                grid-template-areas: "info student picker";
+            }
+
+            @include media-breakpoint-up(xl) {
+                grid-template-columns: minmax(0, 1fr) fit-content(22rem) 22rem;
+            }
+
+            > [data-region] {
+                width: 100%;
+                max-width: none;
+                min-width: 0;
+                height: auto;
+                padding: 0;
+            }
+
+            > [data-region="assignment-info"] {
+                grid-area: info;
+            }
+
+            > [data-region="user-info"] {
+                grid-area: student;
+            }
+
+            > [data-region="user-selector"] {
+                grid-area: picker;
+            }
+        }
+
         [data-region="assignment-info"] {
-            overflow: hidden;
+            overflow: visible;
+            white-space: normal;
+            border-bottom: 0;
+            padding-bottom: 0;
 
             > a {
-                display: inline-block;
+                overflow-wrap: anywhere;
 
                 &::before {
                     @extend .fa-solid;
-                    padding-right: 10px;
-                    font-size: 1.5rem;
-                    vertical-align: middle;
+                    flex: 0 0 auto;
+                    font-size: 1.125rem;
                 }
             }
 
             // Back to the course, shown as a button.
             > a:nth-of-type(1) {
-                max-width: 400px;
-                padding: 5px 15px;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-                border: 1px solid $gray-300;
-                border-radius: 3px;
-                background-color: $gray-100;
-                color: $body-color !important;
-                @include dark-mode {
-                    border-color: var(--bs-border-color);
-                    background-color: var(--bs-body-bg);
-                    color: var(--bs-body-color) !important;
-                }
+                @include snap-grader-button;
+                max-width: 100%;
+                margin-bottom: .25rem;
 
                 &::before {
                     content: fa-content($fa-var-circle-arrow-up);
-                    color: $gray-700;
-                    @include dark-mode {
-                        color: var(--bs-secondary-color);
-                    }
                 }
             }
 
-            // Back to the assignment's submissions.
+            // Back to the assignment's submissions, its arrow under the course button's. Plain text, so the edit
+            // settings icon follows its last word when the name wraps.
             > a:nth-of-type(2) {
-                padding: 3px 15px 0;
+                padding-inline-start: calc(.625rem + 1px);
 
                 &::before {
                     content: fa-content($fa-var-circle-arrow-left);
+                    margin-inline-end: .5rem;
+                    vertical-align: middle;
                 }
             }
 
@@ -8030,21 +8114,234 @@ span[data-flexitour="container"]:has(> div[data-role="flexitour-step"]) {
             br:nth-of-type(2) {
                 display: none;
             }
+
+            // Phones: full-width buttons, the edit settings one square beside the assignment's.
+            @include media-breakpoint-down(md) {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: .5rem;
+
+                > br {
+                    display: none;
+                }
+
+                > a {
+                    @include snap-grader-button;
+                    min-height: 2.75rem;
+                    margin: 0;
+                    padding-inline: .75rem;
+                }
+
+                > a:nth-of-type(1) {
+                    grid-column: 1 / -1;
+                    min-height: 2.75rem;
+                    margin: 0;
+                }
+
+                > a:nth-of-type(2)::before {
+                    margin: 0;
+                }
+
+                > a:nth-of-type(3) {
+                    min-width: 2.75rem;
+
+                    .icon {
+                        margin: 0;
+                        color: inherit;
+                    }
+                }
+            }
         }
 
-        [data-region="user-info"] {
-            text-align: center;
+        // The student: a small picture, with the name and the identity fields (email) beside it. Centred on phones
+        // and in the middle column, set apart by lines on phones.
+        .snap-grader-student {
+            margin: 0;
+            font-size: 1rem;
+            line-height: 1.25;
+
+            a {
+                display: flex;
+                align-items: center;
+                gap: .5rem;
+            }
+
+            .img-rounded {
+                flex: 0 0 auto;
+                float: none;
+                width: 2rem;
+                height: 2rem;
+                margin: 0;
+                border-radius: 50%;
+            }
+
+            small {
+                font-size: .875rem;
+                font-weight: normal;
+            }
+
+            @include media-breakpoint-down(md) {
+                padding: .75rem 0;
+                border-block: 1px solid rgba(#fff, .35);
+
+                a {
+                    justify-content: center;
+                }
+            }
+
+            // Tablets: under the course and assignment links, a line sets it apart from them.
+            @include media-breakpoint-only(md) {
+                padding-top: .5rem;
+                border-top: 1px solid rgba(#fff, .35);
+            }
+
+            @include media-breakpoint-up(lg) {
+                a {
+                    justify-content: center;
+                }
+            }
         }
 
-        [data-region="configure-filters"] {
-            color: $body-color;
+        .snap-grader-student-text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        // Previous, the student picker and next on one row, the count, filters and reset under them.
+        [data-region="user-selector"] .alignment {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: .25rem .5rem;
+            float: none;
+            width: 100%;
+            max-width: none;
+            margin: 0;
+
+            > br {
+                display: none;
+            }
+
+            // A line break: the count, filters and reset come after it.
+            &::before {
+                content: "";
+                flex: 0 0 100%;
+                order: 1;
+            }
+
+            > [data-region="user-count"],
+            > [data-region="user-filters"],
+            > [data-region="user-resettable"] {
+                order: 2;
+            }
+
+            // The count the same size as the links beside it.
+            [data-region="user-count"] small {
+                font-size: inherit;
+            }
+
+            // Square buttons, as tall as the picker.
+            [data-action="previous-user"],
+            [data-action="next-user"] {
+                @include snap-grader-button;
+                flex: 0 0 auto;
+                align-self: stretch;
+                min-width: 2.5rem;
+                margin: 0;
+                padding: 0 .5rem;
+                font-size: 1.25rem;
+                line-height: 1;
+
+                @include media-breakpoint-down(md) {
+                    min-width: 2.75rem;
+                }
+            }
+
+            // Takes what's left of the row.
+            [data-region="input-field"] {
+                position: relative;
+                display: flex;
+                flex: 1 1 0;
+                align-items: center;
+                min-width: 0;
+
+                .form-autocomplete-input {
+                    position: relative;
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    margin: 0 !important;
+                }
+
+                input.form-control {
+                    width: 100%;
+                    min-height: 2.5rem;
+                    max-width: none;
+                    margin: 0;
+                    padding-inline-end: 2rem;
+
+                    @include media-breakpoint-down(md) {
+                        min-height: 2.75rem;
+                    }
+                }
+
+                // The arrow inside the box, at its right.
+                .form-autocomplete-downarrow {
+                    position: absolute;
+                    top: 50%;
+                    right: .75rem;
+                    left: auto;
+                    transform: translateY(-50%);
+                }
+
+                // At least as wide as the box, wider for long emails, inside the window, and above the divider
+                // between the panels (1000).
+                .form-autocomplete-suggestions {
+                    z-index: 1001;
+                    top: 100%;
+                    right: 0;
+                    left: auto;
+                    width: max-content;
+                    min-width: 100%;
+                    max-width: min(24rem, calc(100vw - 2rem));
+                    margin: 0;
+                }
+            }
+
+            // The filters drop down under the picker, inside the window.
+            [data-region="configure-filters"] {
+                top: 100%;
+                right: 0;
+                left: auto;
+                // Above the divider between the panels (1000).
+                z-index: 1001;
+                width: min(30rem, calc(100vw - 2rem));
+                margin: .25rem 0 0;
+                color: $body-color;
+
+                &::before,
+                &::after {
+                    display: none;
+                }
+            }
         }
     }
 
-    [data-region="review-panel"],
-    [data-region="grade-panel"] {
-        @media (min-width: 767px) {
-            top: 8rem;
+    // The panels sit between the top and bottom bars, whatever their height (set by theme_snap/grader_layout). The
+    // bottom bar grows too, so its buttons can wrap rather than spill under the panels.
+    @include media-breakpoint-up(md) {
+        [data-region="review-panel"],
+        [data-region="grade-panel"],
+        [data-region="resizer"] {
+            top: var(--snap-grader-top, 8rem);
+            bottom: var(--snap-grader-bottom, 60px);
+        }
+
+        [data-region="grade-actions-panel"] {
+            height: auto;
         }
     }
 }
@@ -9121,10 +9418,9 @@ code {
     }
 }
 
-// Adjust resizer applied by core on the grading page
+// Adjust resizer applied by core on the grading page (its top: in the grader's rules above).
 .path-mod-assign [data-region="resizer"] {
     padding: inherit;
-    top: 8em;
 }
 
 // course/reset.php sticky footer, button
