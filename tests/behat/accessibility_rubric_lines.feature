@@ -13,8 +13,8 @@
 # You should have received a copy of the GNU General Public License
 # along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Tests that a rubric is drawn with one thin line between its parts, stacks when it is narrow, and keeps its columns
-# in line when only some criteria have a remark.
+# Tests that a rubric is drawn with one thin line between its parts, stacks when it is narrow, keeps its columns
+# in line when only some criteria have a remark, and isn't shown twice once a student has been graded.
 #
 # @package    theme_snap
 # @copyright  2026 PickledKitty
@@ -112,3 +112,26 @@ Feature: A rubric has one thin line between its parts
     And the left of ".gradingform_rubric.view .criterion:first-child td.remark" should line up with the left of ".gradingform_rubric.view .criterion:last-child td.remark"
     And the left of ".gradingform_rubric.view .criterion:first-child .level + .level" should line up with the left of ".gradingform_rubric.view .criterion:last-child .level + .level"
     And the ".gradingform_rubric.view" "css_element" should meet accessibility standards
+
+  # The empty rubric shown as "Grading criteria" repeated the filled-in rubric in the feedback.
+  @javascript @accessibility
+  Scenario: A graded student sees the rubric once, in the feedback
+    Given I log out
+    And I am on the "Assignment 1" "assign activity" page logged in as student1
+    And I should see "Grading criteria"
+    And I should see "Well supported" in the ".submissionstatustable" "css_element"
+    And I log out
+    And I am on the "Assignment 1" "assign activity" page logged in as teacher1
+    And I click on "Grade" "link" in the ".tertiary-navigation" "css_element"
+    And I grade by filling the rubric with:
+      | Argument | 10 | |
+      | Evidence | 5  | |
+      | Writing  | 5  | |
+    And I set the field "Notify student" to "0"
+    And I press "Save changes"
+    And I log out
+    When I am on the "Assignment 1" "assign activity" page logged in as student1
+    Then I should see "Well supported" in the ".feedback" "css_element"
+    And I should not see "Grading criteria"
+    And I should not see "Well supported" in the ".submissionstatustable" "css_element"
+    And the page should meet accessibility standards

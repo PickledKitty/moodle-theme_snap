@@ -761,6 +761,18 @@
     }
 }
 
+// Once a student's feedback shows the filled-in rubric, which has every criterion and level, the description and
+// the levels chosen, the empty rubric shown as "Grading criteria" under Submission status repeats it. Hidden only
+// when the filled-in rubric is on the page, so it still shows before grading and while feedback isn't released.
+#page-mod-assign-view:has(.feedback .gradingform_rubric.view) .submissionstatustable {
+    > h4:has(+ .gradingform_rubric-description),
+    > h4:has(+ .gradingform_rubric.preview),
+    > .gradingform_rubric-description,
+    > .gradingform_rubric.preview {
+        display: none;
+    }
+}
+
 /**
  * Rubrics, in the grader and the rubric editor.
  * Columns are sized by how many levels there are and how wordy the text is, so level text doesn't
