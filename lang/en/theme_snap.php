@@ -171,6 +171,7 @@ $string['editcoursecontent'] = 'Edit blocks';
 $string['editcoursesettings'] = 'Course settings';
 $string['editcoursetopic'] = 'Edit section';
 $string['editcustomfooter'] = 'Edit footer';
+$string['editpdfremovequick'] = 'Remove from quick list: {$a}';
 $string['error'] = 'Error';
 $string['errorgettingfeed'] = 'Error occurred while getting feed items.';
 $string['error:categorycolorinvalidjson'] = 'Incorrect JSON format for course categories';

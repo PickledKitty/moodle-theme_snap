@@ -13,7 +13,7 @@
 # You should have received a copy of the GNU General Public License
 # along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Tests that the PDF editor's comment menu shows quick list comments in full.
+# Tests that the PDF editor's comment menu shows quick list comments in full, and works with the keyboard.
 #
 # @package    theme_snap
 # @copyright  2026 PickledKitty
@@ -67,5 +67,34 @@ Feature: The PDF editor's comment menu shows quick list comments in full
     When I click on ".commentdrawable a" "css_element"
     Then I should see "Consider restructuring this section so the main claim comes first." in the ".quicklist_comment" "css_element"
     And the element ".quicklist_comment a" should fit its width
-    # No axe check yet: core's menu is role="menu" with plain list items (no menuitem roles), and its items can't be
-    # reached with the keyboard. Both need JavaScript and are a separate change.
+    And the "//ul[contains(@class, 'assignfeedback_editpdf_menu')][li[contains(@class, 'quicklist_comment')]]" "xpath_element" should meet accessibility standards
+
+  # Core's comment menu items couldn't take focus: the menu opened, but nothing in it could be reached.
+  @accessibility
+  Scenario: A comment's menu works with the keyboard
+    Given I change window size to "large"
+    And I am on the "Test assignment name" "assign activity" page logged in as teacher1
+    And I click on "Grade" "link" in the ".tertiary-navigation" "css_element"
+    And I wait for the complete PDF to load
+    And I click on ".commentbutton" "css_element"
+    And I draw on the pdf
+    And I set the field with xpath "//div[@class='commentdrawable']//textarea" to "Needs a reference."
+    And I click on ".commentdrawable a" "css_element"
+    And I click on "Add to quicklist" "link"
+    When I set the focus on the ".commentdrawable a" "css_element"
+    And I press the enter key
+    Then the focused element is "Add to quicklist" "link"
+    And I press the down key
+    And the focused element is "Delete comment" "link"
+    And I press the down key
+    And the focused element is ".quicklist_comment a:not(.delete_quicklist_comment)" "css_element"
+    And I press the down key
+    And the focused element is ".quicklist_comment a.delete_quicklist_comment" "css_element"
+    And the "aria-label" attribute of ".quicklist_comment a.delete_quicklist_comment" "css_element" should contain "Remove from quick list: Needs a reference."
+    And I press the home key
+    And the focused element is "Add to quicklist" "link"
+    And I press the up key
+    And the focused element is ".quicklist_comment a.delete_quicklist_comment" "css_element"
+    And I press the escape key
+    And the focused element is ".commentdrawable a" "css_element"
+    And ".assignfeedback_editpdf_dropdown .quicklist_comment" "css_element" should not be visible

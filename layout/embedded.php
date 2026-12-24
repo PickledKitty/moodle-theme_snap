@@ -25,6 +25,10 @@
 defined('MOODLE_INTERNAL') || die();
 $PAGE->requires->jquery();
 $PAGE->requires->js_amd_inline("require(['theme_boost/loader']);");
+if ($PAGE->pagetype === 'mod-assign-grader') {
+    // The PDF editor's drop-down menus work with the keyboard.
+    $PAGE->requires->js_call_amd('theme_snap/editpdf_menus', 'init');
+}
 
 echo $OUTPUT->doctype() ?>
 <html <?php echo $OUTPUT->htmlattributes(); ?>>
