@@ -745,6 +745,20 @@
     .levels td + td {
         border-left: 1px solid var(--bs-border-color);
     }
+
+    // Stacked (see the snap-rubric container below): a line between a criterion's name, levels and remark, and
+    // each level in a box of its own.
+    @container snap-rubric (max-width: 47.99rem) {
+        .criterion > td + td {
+            border-left: 0;
+            border-top: 1px solid var(--bs-border-color);
+        }
+
+        .levels td.level {
+            border: 1px solid var(--bs-border-color);
+            border-radius: .25rem;
+        }
+    }
 }
 
 /**
@@ -757,6 +771,7 @@ body.path-mod-assign,
 body.path-grade-grading {
     .gradingform_rubric {
         width: 100%;
+        container: snap-rubric / inline-size;
 
         .criteria {
             max-width: 100%;
@@ -792,66 +807,114 @@ body.path-grade-grading {
                 height: 100%;
             }
 
-            &.levels-text-little {
-                &.description-text-little .description,
-                &.description-text-mid .description {
-                    flex: 1 20%;
+            // Wide: one row per criterion.
+            @container snap-rubric (min-width: 48rem) {
+                &.levels-text-little {
+                    &.description-text-little .description,
+                    &.description-text-mid .description {
+                        flex: 1 20%;
+                    }
+                    &.description-text-lot .description {
+                        flex: 1 30%;
+                    }
+                    &.levels-2 .levels,
+                    &.levels-3 .levels {
+                        flex: 1 10%;
+                    }
+                    &.levels-4 .levels,
+                    &.levels-5 .levels {
+                        flex: 1 15%;
+                    }
+                    .remark:not(:empty) {
+                        flex: 1 20%;
+                    }
                 }
-                &.description-text-lot .description {
-                    flex: 1 30%;
+
+                &.levels-text-mid {
+                    &.description-text-little .description {
+                        flex: 1 10%;
+                    }
+                    &.description-text-mid .description,
+                    &.description-text-lot .description {
+                        flex: 1 20%;
+                    }
+                    &.levels-2 .levels,
+                    &.levels-3 .levels {
+                        flex: 1 30%;
+                    }
+                    &.levels-4 .levels,
+                    &.levels-5 .levels {
+                        flex: 1 50%;
+                    }
+                    .remark:not(:empty) {
+                        flex: 1 15%;
+                    }
                 }
-                &.levels-2 .levels,
-                &.levels-3 .levels {
-                    flex: 1 10%;
-                }
-                &.levels-4 .levels,
-                &.levels-5 .levels {
-                    flex: 1 15%;
-                }
-                .remark:not(:empty) {
-                    flex: 1 20%;
+
+                &.levels-text-lot {
+                    &.description-text-little .description {
+                        flex: 1 10%;
+                    }
+                    &.description-text-mid .description,
+                    &.description-text-lot .description {
+                        flex: 1 15%;
+                    }
+                    &.levels-2 .levels,
+                    &.levels-3 .levels {
+                        flex: 1 30%;
+                    }
+                    &.levels-4 .levels,
+                    &.levels-5 .levels {
+                        flex: 1 60%;
+                    }
+                    .remark:not(:empty) {
+                        flex: 1 10%;
+                    }
                 }
             }
 
-            &.levels-text-mid {
-                &.description-text-little .description {
-                    flex: 1 10%;
-                }
-                &.description-text-mid .description,
-                &.description-text-lot .description {
-                    flex: 1 20%;
-                }
-                &.levels-2 .levels,
-                &.levels-3 .levels {
-                    flex: 1 30%;
-                }
-                &.levels-4 .levels,
-                &.levels-5 .levels {
-                    flex: 1 50%;
-                }
-                .remark:not(:empty) {
-                    flex: 1 15%;
-                }
-            }
+            // Narrow (the grader panel, phones): squeezed into one row, four levels get a few letters each and
+            // words break mid-word. Instead the criterion name goes on its own line, its levels underneath in as
+            // many columns as fit, then the remark.
+            @container snap-rubric (max-width: 47.99rem) {
+                .criterion {
+                    flex-wrap: wrap;
 
-            &.levels-text-lot {
-                &.description-text-little .description {
-                    flex: 1 10%;
+                    // One inset for the name, levels and remark, so their text lines up.
+                    > td {
+                        flex: 1 1 100%;
+                        min-width: 0;
+                        max-width: none;
+                        padding: .5rem;
+                    }
+
+                    // The editor's move, delete and duplicate buttons, in a row rather than one a line.
+                    > .controls {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: .5rem;
+                    }
+
+                    // Nothing to show, and a full-width empty strip in this layout.
+                    > .remark:empty {
+                        display: none;
+                    }
                 }
-                &.description-text-mid .description,
-                &.description-text-lot .description {
-                    flex: 1 15%;
+
+                .levels table,
+                .levels table tbody {
+                    display: block;
                 }
-                &.levels-2 .levels,
-                &.levels-3 .levels {
-                    flex: 1 30%;
+
+                .levels tr {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+                    gap: .5rem;
                 }
-                &.levels-4 .levels,
-                &.levels-5 .levels {
-                    flex: 1 60%;
-                }
-                .remark:not(:empty) {
-                    flex: 1 10%;
+
+                .levels .level {
+                    // Core sets width: 25% on each level in a style attribute.
+                    width: auto !important;
                 }
             }
         }

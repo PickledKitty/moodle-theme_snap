@@ -13,7 +13,7 @@
 # You should have received a copy of the GNU General Public License
 # along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Tests that a rubric is drawn with one thin line between its parts.
+# Tests that a rubric is drawn with one thin line between its parts, and stacks when it is narrow.
 #
 # @package    theme_snap
 # @copyright  2026 PickledKitty
@@ -73,4 +73,19 @@ Feature: A rubric has one thin line between its parts
     And the "border-bottom-width" style of ".gradingform_rubric .criterion > td.description" should be "0px"
     And the "border-top-width" style of ".gradingform_rubric .criterion + .criterion" should be "1px"
     And the "border-top-width" style of ".gradingform_rubric .criterion + .criterion > td.description" should be "0px"
+    And the ".gradingform_rubric" "css_element" should meet accessibility standards
+
+  # Squeezed into one row, a narrow rubric gave each level a few letters' width and broke words mid-word.
+  @javascript @accessibility
+  Scenario: A narrow rubric puts each criterion's name above its levels
+    Given I change window size to "500x900"
+    And I am on the "Assignment 1" "assign activity" page
+    And I navigate to "Advanced grading" in current page administration
+    Then I should see "Ready for use"
+    And ".gradingform_rubric .criterion > td.description" should be above ".gradingform_rubric .criterion > td.levels"
+    And the element ".gradingform_rubric table.criteria" should fit its width
+    # The line between the name and the levels is now above the levels, and each level has a box of its own.
+    And the "border-left-width" style of ".gradingform_rubric .criterion > td.levels" should be "0px"
+    And the "border-top-width" style of ".gradingform_rubric .criterion > td.levels" should be "1px"
+    And the "border-right-width" style of ".gradingform_rubric .levels td.level" should be "1px"
     And the ".gradingform_rubric" "css_element" should meet accessibility standards
