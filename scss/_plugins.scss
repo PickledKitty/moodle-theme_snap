@@ -761,6 +761,23 @@
     }
 }
 
+// The chosen level: a frame and a tick as well as its green, so it isn't shown by colour alone. Screen readers
+// already hear it as checked (role="radio", aria-checked), so the tick is hidden from them. The frame is an inset
+// shadow, which leaves the outline free for the focus ring. Both in the colour of the level's points.
+.gradingform_rubric .criterion .levels .level.checked {
+    box-shadow: inset 0 0 0 2px shift-color($success, 20%);
+
+    .score::before {
+        content: "\2713" / "";
+        margin-right: .25em;
+        font-style: normal;
+    }
+}
+
+[data-bs-theme="dark"] .gradingform_rubric .criterion .levels .level.checked {
+    box-shadow: inset 0 0 0 2px dark-readable(#146c43);
+}
+
 // Once a student's feedback shows the filled-in rubric, which has every criterion and level, the description and
 // the levels chosen, the empty rubric shown as "Grading criteria" under Submission status repeats it. Hidden only
 // when the filled-in rubric is on the page, so it still shows before grading and while feedback isn't released.

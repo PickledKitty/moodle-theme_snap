@@ -14,7 +14,8 @@
 # along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 #
 # Tests that a rubric is drawn with one thin line between its parts, stacks when it is narrow, keeps its columns
-# in line when only some criteria have a remark, and isn't shown twice once a student has been graded.
+# in line when only some criteria have a remark, isn't shown twice once a student has been graded, and marks the
+# chosen level with more than colour.
 #
 # @package    theme_snap
 # @copyright  2026 PickledKitty
@@ -135,3 +136,22 @@ Feature: A rubric has one thin line between its parts
     And I should not see "Grading criteria"
     And I should not see "Well supported" in the ".submissionstatustable" "css_element"
     And the page should meet accessibility standards
+
+  # The chosen level was shown by its green background alone (WCAG 1.4.1).
+  @javascript @accessibility
+  Scenario: The chosen level is framed, not only coloured, in the grader and in the feedback
+    Given I am on the "Assignment 1" "assign activity" page
+    And I click on "Grade" "link" in the ".tertiary-navigation" "css_element"
+    And I grade by filling the rubric with:
+      | Argument | 10 | |
+      | Evidence | 5  | |
+      | Writing  | 5  | |
+    Then the "box-shadow" style of "[data-region='grade-panel'] .level.checked" should not be "none"
+    And the "box-shadow" style of "[data-region='grade-panel'] .level:not(.checked)" should be "none"
+    And I set the field "Notify student" to "0"
+    And I press "Save changes"
+    And I log out
+    When I am on the "Assignment 1" "assign activity" page logged in as student1
+    Then the "box-shadow" style of ".gradingform_rubric.view .level.checked" should not be "none"
+    And the "box-shadow" style of ".gradingform_rubric.view .level:not(.checked)" should be "none"
+    And the ".gradingform_rubric.view" "css_element" should meet accessibility standards
