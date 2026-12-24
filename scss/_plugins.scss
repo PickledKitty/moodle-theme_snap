@@ -807,15 +807,17 @@ body.path-grade-grading {
                 height: 100%;
             }
 
-            // Wide: one row per criterion.
+            // Wide: one row per criterion. The name and the remark keep their share and only the levels grow into
+            // the space left: when everything grew alike, the name and the remark each got more room than all the
+            // levels together, and the levels' text wrapped a word or two to a line.
             @container snap-rubric (min-width: 48rem) {
                 &.levels-text-little {
                     &.description-text-little .description,
                     &.description-text-mid .description {
-                        flex: 1 20%;
+                        flex: 0 1 20%;
                     }
                     &.description-text-lot .description {
-                        flex: 1 30%;
+                        flex: 0 1 30%;
                     }
                     &.levels-2 .levels,
                     &.levels-3 .levels {
@@ -826,17 +828,17 @@ body.path-grade-grading {
                         flex: 1 15%;
                     }
                     .remark:not(:empty) {
-                        flex: 1 20%;
+                        flex: 0 1 20%;
                     }
                 }
 
                 &.levels-text-mid {
                     &.description-text-little .description {
-                        flex: 1 10%;
+                        flex: 0 1 10%;
                     }
                     &.description-text-mid .description,
                     &.description-text-lot .description {
-                        flex: 1 20%;
+                        flex: 0 1 20%;
                     }
                     &.levels-2 .levels,
                     &.levels-3 .levels {
@@ -847,17 +849,17 @@ body.path-grade-grading {
                         flex: 1 50%;
                     }
                     .remark:not(:empty) {
-                        flex: 1 15%;
+                        flex: 0 1 15%;
                     }
                 }
 
                 &.levels-text-lot {
                     &.description-text-little .description {
-                        flex: 1 10%;
+                        flex: 0 1 10%;
                     }
                     &.description-text-mid .description,
                     &.description-text-lot .description {
-                        flex: 1 15%;
+                        flex: 0 1 15%;
                     }
                     &.levels-2 .levels,
                     &.levels-3 .levels {
@@ -868,7 +870,7 @@ body.path-grade-grading {
                         flex: 1 60%;
                     }
                     .remark:not(:empty) {
-                        flex: 1 10%;
+                        flex: 0 1 10%;
                     }
                 }
             }
