@@ -984,6 +984,38 @@ body.path-grade-grading {
 /* Drop down menus in the anotation bar */
 .moodle-dialogue-base .moodle-dialogue.assignfeedback_editpdf_dropdown {
     min-width: 1em;
+    max-width: min(24rem, calc(100vw - 2rem));
+}
+
+// A comment's menu: the quick list comments in full, wrapped, each with its delete button beside it, instead of
+// cut off after a few words in a 200px menu.
+.assignfeedback_editpdf_dropdown li.quicklist_comment {
+    display: flex;
+    align-items: flex-start;
+    width: auto;
+    border-top: 1px solid var(--bs-border-color);
+
+    a:not(.delete_quicklist_comment) {
+        flex: 1 1 auto;
+        max-width: none;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    a.delete_quicklist_comment {
+        flex: 0 0 auto;
+        float: none;
+    }
+}
+
+// The first one sits under the menu's own separator line.
+.assignfeedback_editpdf_dropdown li:has(> hr) + li.quicklist_comment {
+    border-top: 0;
+}
+
+// Core's hovered item is pale grey (#ebebeb), under light text in dark mode.
+[data-bs-theme="dark"] .assignfeedback_editpdf_menu li:hover {
+    background-color: var(--bs-tertiary-bg);
 }
 
 .path-mod-assign {
