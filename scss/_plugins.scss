@@ -981,6 +981,32 @@ body.path-grade-grading {
     top: 0;
 }
 
+// In the grader the editor only has the review panel, but Moodle fixes its toolbar at one row tall (two below 960px
+// wide, judged on the window) and places the PDF just under that, so the tools that wrap onto further rows were
+// hidden under the PDF. The editor is a column instead: the toolbar takes the height of its rows and the PDF fills
+// the rest. Below 768px Moodle already lets the toolbar grow and puts the PDF under it.
+@include media-breakpoint-up(md) {
+    [data-region="review-panel"] .assignfeedback_editpdf_widget {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+
+        .pageheader {
+            flex: 0 0 auto;
+            height: auto;
+            overflow: visible;
+        }
+
+        .drawingregion {
+            position: relative;
+            inset: auto;
+            flex: 1 1 auto;
+            min-height: 0;
+            margin-inline: 1em;
+        }
+    }
+}
+
 /* Drop down menus in the anotation bar */
 .moodle-dialogue-base .moodle-dialogue.assignfeedback_editpdf_dropdown {
     min-width: 1em;
