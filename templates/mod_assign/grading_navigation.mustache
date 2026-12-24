@@ -44,27 +44,12 @@
 <a href="{{config.wwwroot}}/mod/assign/view.php?id={{cmid}}&action={{actiongrading}}" title="{{name}}">{{name}}</a>
 
 {{!
-    Row 3) Edit settings, due date, with tool-tip thing.
+    Row 3) Edit settings.
 }}
-<div role="tooltip" id="tooltip-{{uniqid}}" class="accesshide">
-{{#duedate}}
-{{#str}}duedatecolon, mod_assign, {{duedatestr}}{{/str}}
-{{/duedate}}
-
-{{#cutoffdate}}
-<br>{{cutoffdatestr}}
-{{/cutoffdate}}
-
-{{#duedate}}
-<br>{{timeremainingstr}}
-{{/duedate}}
-</div>
-
 <br/>
 {{#caneditsettings}}
 <a href="{{config.wwwroot}}/course/modedit.php?update={{cmid}}&return=1">{{#pix}}t/edit, core,{{#str}}editsettings{{/str}}{{/pix}}</a>
 {{/caneditsettings}}
-</span>
 </div>
 
 <div data-region="user-info" class="col-md-4 col-xs-6" data-assignmentid="{{assignmentid}}" data-groupid="{{groupid}}">
@@ -77,8 +62,7 @@
 </div>
 </div>
 {{#js}}
-require(['mod_assign/grading_navigation', 'core/tooltip'], function(GradingNavigation, ToolTip) {
-    var nav = new GradingNavigation('[data-region="user-selector"]');
-    var tooltip = new ToolTip('[data-region="assignment-tooltip"]');
+require(['mod_assign/grading_navigation'], function(GradingNavigation) {
+    new GradingNavigation('[data-region="user-selector"]');
 });
 {{/js}}
